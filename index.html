@@ -1158,5 +1158,8 @@ play();
 });
 
 </script>
+<script>/* view-redirect: personal design link -> detail viewer, only the design shows */
+(function(){var p=new URLSearchParams(location.search);if(p.get('view')==='1'&&p.get('code')){location.replace('detail.html?'+p.toString());}})();
+</script>
 </body>
 </html>
