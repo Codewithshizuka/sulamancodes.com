@@ -91,8 +91,8 @@
    Sulaiman Codes — Python live demo (demo.html)
    Scenes: ?scene=heart | couple | flower | christmas
    Optional names: ?n1=Sully&n2=Namma  (defaults Sully & Namma)
-   Animation drawing adapted from the live-animation page and
-   codes/flower.py, recoloured to the site gold + purple theme.
+   Heart: gold + purple site theme. Couple / flower / Christmas:
+   the ORIGINAL Short animations, restored as uploaded.
    ============================================================ */
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
@@ -104,9 +104,11 @@ if (scene === 'christmas-tree') scene = 'christmas';
 if (['heart','couple','flower','christmas'].indexOf(scene) < 0) scene = 'heart';
 
 const S = {
-  name1: params.get('n1') || 'Sully',
-  name2: params.get('n2') || 'Namma',
-  message: params.get('msg') || (scene === 'christmas' ? 'Merry Christmas' : 'A flower for you'),
+  name1: params.get('n1') || (scene === 'christmas' ? 'Emma' : 'Sully'),
+  name2: params.get('n2') || (scene === 'christmas' ? '' : 'Namma'),
+  message: params.get('msg') || (scene === 'christmas' ? 'Merry Christmas'
+                                 : scene === 'flower' ? 'A flower for you' : ''),
+  msgProvided: !!params.get('msg'),
   color1: '#e6c87a',   /* gold   */
   color2: '#8b5cf6',   /* violet */
   size: 42
@@ -114,9 +116,9 @@ const S = {
 
 const TITLES = {
   heart:     ['Glowing Heart', 'Part 1 — the glowing heart with two names inside.'],
-  couple:    ['Couple Under the Moon', 'Part 1 — the couple silhouette under the moon.'],
-  flower:    ['Blooming Flower', 'The blooming flower animation with your name and message.'],
-  christmas: ['Christmas Tree', 'Part 2 — Christmas tree with lights, snow and your name.']
+  couple:    ['Couple Under the Moon', 'Part 1 — the original traced couple under the moon.'],
+  flower:    ['Pink Rose', 'The original big pink rose from the Short — every petal, a line of code.'],
+  christmas: ['Christmas Tree', 'Part 2 — the original Christmas tree with lights, snow and your name.']
 };
 document.getElementById('demoTitle').innerHTML =
   TITLES[scene][0].replace(/(\S+)$/, '<em>$1.</em>');
@@ -202,151 +204,452 @@ function drawHeart(el){
   }
 }
 
-/* ---- Couple (adapted from live-animation couple scene) ---- */
-function drawCouple(el){
-  drawStars(el, Math.min(1, Math.max(0, (el - 2) / 4)));
-  // moon
-  ctx.fillStyle = mix(S.color1, '#5b8cff', Math.min(1, el / 6));
-  ctx.beginPath(); ctx.arc(452, 166, 48, 0, 7); ctx.fill();
-  ctx.fillStyle = '#0d0820'; ctx.beginPath(); ctx.arc(473, 157, 42, 0, 7); ctx.fill();
-  // hill
-  ctx.fillStyle = 'rgba(90,52,150,0.9)';
-  ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, 860); ctx.lineTo(270, 800);
-  ctx.lineTo(W, 860); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-  // couple silhouettes (boy + girl sitting, back view)
-  const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, S.color1); grad.addColorStop(0.5, '#a78bfa'); grad.addColorStop(1, '#5b8cff');
-  ctx.fillStyle = grad;
-  const fill = easeOut(Math.min(1, Math.max(0, (el - 2) / 4)));
-  ctx.globalAlpha = fill;
-  ctx.beginPath(); ctx.arc(226, 474, 33, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.arc(330, 470, 30, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(240, 640, 95, 150, 0, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(330, 650, 105, 150, 0, 0, 7); ctx.fill();
-  ctx.globalAlpha = 1;
-  // little heart with names
-  if (fill > 0){
-    ctx.globalAlpha = fill;
-    const hp = heartPts(2.2, 270, 300);
-    ctx.fillStyle = mix(S.color1, S.color2, 0.45);
-    ctx.beginPath(); hp.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+/* ============================================================
+   Original Short animations, restored:
+   - Couple: sketch-traced paths from hyperframes/vscode-couple
+     (fill-MAN_ALL / fill-WOMAN_ALL, heartGrad, moonMask crescent)
+   - Flower: big pink layered rose from hyperframes/vscode-rose
+     (same petal/leaflet math, gradients, stem, thorns, spiral)
+   - Christmas: tree from shorts-batch2 christmas_tree.py
+     (navy bg, 4 tiers, gold star, twinkling lights, snow ground)
+   ============================================================ */
+const clamp01 = x => Math.min(1, Math.max(0, x));
+let _seed = 42;
+const _rnd = () => { _seed = (_seed * 1103515245 + 12345) % 2147483648; return _seed / 2147483648; };
+const sparkles = Array.from({length: 46}, () => ({
+  x: _rnd() * W, y: _rnd() * H, s: 3 + _rnd() * 6,
+  ph: _rnd() * 6.28, sp: 0.7 + _rnd() * 1.3, pink: _rnd() > 0.4
+}));
+function drawSparkles(el, appear){
+  if (appear <= 0) return;
+  for (const s of sparkles){
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(el * s.sp + s.ph));
+    const r = s.s * (0.7 + 0.5 * tw);
+    ctx.globalAlpha = appear * tw * 0.9;
+    ctx.fillStyle = s.pink ? '#ffd7ea' : '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y - r); ctx.lineTo(s.x + r * 0.22, s.y - r * 0.22);
+    ctx.lineTo(s.x + r, s.y); ctx.lineTo(s.x + r * 0.22, s.y + r * 0.22);
+    ctx.lineTo(s.x, s.y + r); ctx.lineTo(s.x - r * 0.22, s.y + r * 0.22);
+    ctx.lineTo(s.x - r, s.y); ctx.lineTo(s.x - r * 0.22, s.y - r * 0.22);
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#241631'; ctx.font = 'italic bold 26px Georgia'; ctx.textAlign = 'center';
-    ctx.fillText(S.name1, 270, 290); ctx.fillText(S.name2, 270, 322);
-    ctx.globalAlpha = 1;
   }
-  ctx.fillStyle = '#fff7e8'; ctx.font = 'italic bold 32px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText('Under the same moon,', 270, 70);
-  ctx.fillText('two hearts, one story.', 270, 112);
+  ctx.globalAlpha = 1;
+}
+function glowBg(cx, cy, r, inner, outer, alpha){
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, inner); g.addColorStop(0.45, outer); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = alpha; ctx.fillStyle = g;
+  ctx.fillRect(cx - r, cy - r, r * 2, r * 2); ctx.globalAlpha = 1;
+}
+function pathLength(d){
+  const nums = d.match(/-?\d+\.?\d*/g).map(Number);
+  let len = 0;
+  for (let i = 2; i + 1 < nums.length; i += 2)
+    len += Math.hypot(nums[i] - nums[i-2], nums[i+1] - nums[i-1]);
+  return len;
 }
 
-/* ---- Flower (ported from codes/flower.py) ---- */
-function drawFlower(el){
-  drawStars(el, 0.7);
-  const CX = 270, CY = 360;
-  const t = el * 1.2;
-  const grow = Math.min(1, el / 3);
-  const breathe = 1 + 0.04 * Math.sin(t * 2);
-  const sway = 12 * Math.sin(t);
-  // stem and leaf
-  ctx.strokeStyle = '#2e9e5b'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(CX, CY + 30);
-  ctx.quadraticCurveTo(CX + sway * 0.5, 560, CX + sway, 720); ctx.stroke();
-  ctx.fillStyle = '#2e9e5b';
-  ctx.beginPath(); ctx.ellipse(CX + sway - 42, 618, 52, 22, -0.45, 0, 7); ctx.fill();
-  // two rings of petals, slowly rotating
-  const rings = [
-    { count: 12, length: 178, width: 54, color: S.color2 },
-    { count: 12, length: 122, width: 42, color: S.color1 }
-  ];
-  rings.forEach((ring, ri) => {
-    for (let i = 0; i < ring.count; i++){
-      const angle = (i / ring.count) * Math.PI * 2 + t * 0.15 + ri * 0.26;
-      const length = ring.length * grow * breathe, width = ring.width * grow;
-      const tipX = CX + Math.cos(angle) * length, tipY = CY + Math.sin(angle) * length;
-      const side = angle + Math.PI / 2;
-      const lx = CX + Math.cos(angle) * length * 0.45 + Math.cos(side) * width;
-      const ly = CY + Math.sin(angle) * length * 0.45 + Math.sin(side) * width;
-      const rx = CX + Math.cos(angle) * length * 0.45 - Math.cos(side) * width;
-      const ry = CY + Math.sin(angle) * length * 0.45 - Math.sin(side) * width;
-      ctx.fillStyle = ring.color; ctx.globalAlpha = 0.92;
-      ctx.beginPath();
-      ctx.moveTo(CX, CY);
-      ctx.quadraticCurveTo(lx, ly, tipX, tipY);
-      ctx.quadraticCurveTo(rx, ry, CX, CY);
-      ctx.fill(); ctx.globalAlpha = 1;
+/* ---- Couple (original traced silhouette, vscode-couple) ---- */
+const COUPLE_MAN = "M395.1,222.0 L402.7,224.3 L410.2,225.4 L417.8,225.4 L425.4,225.4 L433.0,227.7 L439.3,232.1 L446.0,235.5 L452.7,238.8 L459.5,242.2 L466.2,245.6 L473.8,245.6 L481.1,247.0 L484.5,253.8 L486.8,261.3 L491.2,267.6 L491.1,275.2 L487.8,281.9 L487.3,289.5 L482.2,295.0 L475.9,299.4 L471.0,305.0 L463.7,306.9 L459.0,312.8 L454.2,318.5 L454.2,326.1 L453.4,333.7 L446.8,337.2 L441.5,342.5 L438.0,349.2 L434.0,355.5 L431.3,362.5 L423.7,363.3 L416.6,360.1 L409.8,356.7 L402.3,358.1 L397.2,363.9 L398.5,371.5 L401.8,378.2 L406.9,384.1 L411.1,390.9 L414.6,397.6 L417.2,404.7 L420.5,411.5 L423.9,418.2 L425.8,425.8 L427.4,433.3 L430.6,440.1 L431.2,447.6 L434.0,454.8 L434.0,462.4 L437.4,469.1 L437.4,476.7 L437.4,484.2 L437.4,491.8 L440.6,498.5 L440.7,506.1 L445.2,512.4 L452.3,514.7 L459.9,514.7 L467.0,512.2 L474.6,511.4 L482.2,511.4 L488.5,507.4 L495.2,503.8 L500.7,498.5 L506.1,493.1 L512.9,489.7 L520.4,487.8 L528.0,487.8 L535.6,487.0 L540.9,481.7 L541.2,474.1 L536.0,468.7 L530.5,463.2 L525.1,457.7 L519.6,452.3 L512.9,448.9 L505.3,447.4 L498.5,444.3 L500.7,437.2 L507.4,433.8 L511.4,427.5 L511.4,419.9 L512.9,412.3 L520.4,410.4 L528.0,410.1 L532.1,403.5 L538.9,400.3 L546.5,400.3 L553.2,403.7 L560.8,403.7 L568.4,403.7 L576.0,403.7 L582.0,408.1 L586.1,414.4 L593.2,417.2 L598.9,422.0 L598.9,429.6 L599.2,437.1 L605.5,441.5 L608.9,448.5 L604.1,454.2 L597.4,450.8 L589.8,453.1 L583.1,456.5 L577.6,461.9 L572.2,467.4 L566.7,472.9 L561.2,478.3 L558.5,485.5 L558.5,493.1 L560.8,500.2 L565.2,506.5 L565.1,514.1 L560.0,520.0 L561.2,527.6 L567.5,531.6 L574.7,529.0 L581.4,525.6 L588.2,522.2 L595.7,521.5 L602.2,525.0 L602.2,532.6 L602.2,540.2 L598.9,546.9 L596.6,554.1 L593.2,560.8 L587.7,566.3 L581.0,569.7 L573.9,571.9 L566.3,572.0 L561.7,578.0 L558.5,584.8 L555.7,591.9 L555.1,599.5 L555.1,607.0 L555.1,614.6 L555.1,622.2 L554.4,629.8 L551.8,636.9 L551.8,644.5 L551.8,652.1 L551.8,659.6 L551.8,667.2 L551.8,674.8 L551.8,682.3 L551.8,689.9 L551.8,697.5 L553.7,705.0 L555.1,712.6 L555.1,720.2 L555.1,727.8 L557.0,735.3 L558.5,742.9 L558.5,750.5 L561.7,757.6 L557.5,763.7 L552.6,757.6 L551.8,750.0 L548.6,742.9 L548.4,735.3 L548.4,727.8 L545.0,721.0 L545.0,713.5 L545.0,705.9 L545.0,698.3 L545.0,690.7 L545.0,683.2 L545.0,675.6 L545.0,668.0 L545.0,660.5 L545.0,652.9 L544.3,645.3 L541.7,638.2 L537.7,631.9 L532.2,626.6 L524.6,625.8 L517.1,625.8 L510.8,621.8 L505.5,616.3 L504.1,608.7 L501.3,601.6 L501.3,594.0 L501.3,586.4 L501.6,578.9 L508.2,575.3 L515.4,578.5 L522.1,581.9 L528.9,586.0 L534.3,591.5 L540.6,595.4 L546.5,590.6 L548.4,583.1 L548.4,575.5 L548.4,567.9 L548.4,560.4 L548.4,552.8 L548.4,545.2 L548.4,537.7 L544.4,530.9 L537.3,528.2 L529.7,528.2 L523.0,531.6 L516.7,536.4 L509.1,538.3 L502.4,541.6 L494.8,542.0 L489.0,547.3 L487.8,554.9 L487.8,562.5 L482.2,567.5 L474.6,568.6 L467.0,568.6 L460.3,571.8 L453.6,575.9 L450.8,583.1 L450.8,590.6 L450.8,598.2 L453.7,605.4 L454.2,612.9 L454.2,620.5 L454.2,628.1 L454.5,635.6 L457.6,642.8 L457.6,650.4 L457.6,657.9 L457.6,665.5 L457.6,673.1 L457.6,680.7 L457.6,688.2 L457.6,695.8 L454.4,702.6 L447.7,706.0 L441.1,710.1 L440.7,717.7 L438.8,725.2 L437.4,732.8 L437.4,740.4 L437.4,747.9 L435.5,755.5 L434.0,763.1 L434.0,770.7 L430.8,777.8 L430.6,785.4 L430.6,792.9 L428.1,800.1 L427.3,807.7 L427.3,815.2 L424.0,822.0 L423.9,829.5 L423.9,837.1 L421.1,844.3 L420.6,851.8 L417.3,858.6 L417.2,866.1 L417.2,873.7 L416.9,881.3 L413.8,888.4 L413.8,896.0 L410.5,902.7 L410.5,910.3 L408.2,917.4 L407.1,925.0 L407.1,932.6 L407.1,940.2 L403.7,946.9 L403.7,954.5 L403.7,962.0 L403.7,969.6 L403.7,977.2 L401.5,984.7 L400.4,992.3 L400.4,999.9 L400.4,1007.4 L400.4,1015.0 L400.4,1022.6 L400.4,1030.2 L400.4,1037.7 L400.4,1045.3 L400.4,1052.9 L400.4,1060.4 L400.4,1068.0 L403.7,1074.7 L398.5,1080.0 L390.9,1080.0 L383.3,1080.0 L375.8,1080.0 L368.2,1080.0 L360.6,1080.0 L353.0,1080.0 L345.5,1080.0 L337.9,1080.0 L330.3,1080.0 L322.8,1080.0 L315.2,1080.0 L307.6,1078.1 L304.3,1071.4 L305.4,1063.8 L305.6,1056.2 L302.8,1049.1 L302.8,1041.5 L302.8,1033.9 L302.8,1026.4 L302.8,1018.8 L302.8,1011.2 L302.8,1003.7 L302.8,996.1 L302.8,988.5 L302.8,981.0 L302.8,973.4 L302.8,965.8 L302.8,958.2 L302.8,950.7 L302.8,943.1 L302.8,935.5 L302.8,928.0 L302.8,920.4 L302.8,912.8 L305.4,905.7 L306.2,898.1 L307.3,890.5 L309.5,883.4 L309.5,875.8 L309.5,868.2 L312.6,861.1 L312.9,853.5 L312.9,845.9 L312.9,838.4 L315.7,831.2 L316.2,823.7 L316.2,816.1 L316.2,808.5 L316.2,800.9 L316.2,793.4 L316.2,785.8 L316.2,778.2 L316.2,770.7 L316.2,763.1 L316.2,755.5 L316.2,747.9 L316.2,740.4 L316.2,732.8 L316.2,725.2 L316.2,717.7 L316.2,710.1 L316.2,702.5 L313.0,695.8 L308.5,689.7 L300.9,689.7 L293.3,689.5 L286.6,686.3 L279.8,683.2 L280.0,675.6 L282.6,668.5 L284.5,660.9 L286.1,653.3 L289.3,646.6 L289.9,639.0 L292.7,631.9 L292.7,624.3 L288.3,618.0 L286.0,610.8 L281.5,604.5 L278.1,597.8 L274.8,591.1 L271.4,584.3 L268.0,577.6 L264.7,570.9 L261.3,564.1 L259.0,557.0 L256.8,549.4 L256.0,541.9 L259.0,534.7 L259.0,527.1 L259.0,519.6 L262.4,512.8 L262.4,505.3 L262.4,497.7 L263.5,490.1 L265.8,483.0 L265.8,475.4 L269.1,468.7 L269.1,461.1 L272.2,454.0 L272.5,446.4 L275.8,439.7 L275.9,432.1 L278.1,424.9 L279.2,417.4 L282.3,410.2 L285.6,403.5 L287.1,395.9 L290.4,389.2 L295.5,383.7 L299.2,377.0 L304.7,371.5 L310.1,366.1 L315.6,360.6 L321.1,355.1 L326.2,349.2 L329.5,342.5 L332.9,335.8 L337.5,329.7 L345.1,327.8 L350.5,322.3 L353.3,315.2 L356.6,308.4 L356.6,300.9 L356.6,293.3 L356.6,285.7 L356.6,278.1 L356.6,270.6 L356.8,263.0 L360.0,256.3 L360.5,248.7 L365.6,243.2 L369.0,236.6 L375.8,233.1 L381.2,227.7 L388.4,225.4 Z";
+const COUPLE_WOMAN = "M657.6,302.8 L665.1,302.8 L672.7,302.8 L680.3,302.8 L687.8,304.2 L694.6,307.6 L700.5,312.7 L706.5,317.3 L710.5,323.6 L714.1,330.3 L717.4,337.0 L722.6,342.5 L726.1,349.2 L731.6,354.7 L738.3,358.1 L745.0,361.4 L750.6,366.5 L753.7,373.6 L753.7,381.2 L755.6,388.8 L761.0,394.2 L766.5,399.7 L770.5,406.0 L773.1,413.2 L773.8,420.7 L770.6,427.9 L767.3,434.6 L763.1,441.3 L757.8,446.8 L757.0,454.4 L761.0,460.7 L767.7,464.9 L769.0,472.5 L765.6,479.2 L758.9,482.6 L751.3,484.5 L746.8,490.4 L739.1,492.3 L734.0,497.7 L732.7,505.3 L730.1,512.4 L728.2,520.0 L726.7,527.6 L726.2,535.1 L723.4,542.3 L720.2,549.0 L720.0,556.6 L717.8,564.1 L716.6,571.7 L713.6,578.9 L713.3,586.4 L713.3,594.0 L713.4,601.6 L716.6,608.3 L719.5,615.5 L720.0,623.0 L723.2,629.8 L724.8,637.3 L728.2,644.1 L730.2,651.6 L733.5,658.4 L736.0,665.5 L737.4,673.1 L740.2,680.2 L743.4,687.0 L745.0,694.5 L747.0,702.1 L750.3,708.8 L752.9,716.0 L754.2,723.6 L757.0,730.7 L758.5,738.3 L760.4,745.8 L763.8,752.6 L766.3,759.7 L767.6,767.3 L770.5,774.4 L772.0,782.0 L773.9,789.6 L777.2,796.3 L779.8,803.5 L781.1,811.0 L783.9,818.2 L785.4,825.8 L788.8,832.5 L790.7,840.1 L793.2,847.2 L794.6,854.8 L797.4,861.9 L801.4,868.7 L804.1,875.8 L804.1,883.4 L807.5,890.1 L809.8,897.3 L811.2,904.8 L814.5,911.6 L817.6,918.7 L820.8,925.9 L824.2,932.6 L824.3,940.2 L822.0,947.7 L815.3,951.0 L807.7,952.5 L801.0,955.8 L794.2,959.2 L787.5,962.6 L780.4,965.6 L773.2,968.8 L765.6,969.0 L758.1,969.0 L752.2,973.8 L750.3,981.4 L753.7,988.1 L758.5,994.0 L760.4,1001.6 L763.0,1008.7 L766.3,1015.4 L767.6,1023.0 L771.0,1029.7 L776.1,1035.2 L779.5,1041.9 L787.1,1043.0 L794.7,1043.8 L798.2,1050.3 L801.6,1057.1 L804.1,1064.2 L800.8,1071.0 L798.9,1078.5 L791.3,1080.0 L783.7,1080.0 L776.2,1080.0 L768.6,1080.0 L761.2,1079.8 L757.3,1073.1 L755.9,1065.5 L752.6,1058.8 L749.2,1052.0 L745.8,1045.3 L742.5,1038.6 L737.4,1033.1 L734.0,1026.4 L729.9,1019.8 L723.2,1023.0 L720.0,1029.7 L720.0,1037.3 L720.0,1044.9 L720.0,1052.5 L717.2,1059.6 L716.6,1067.2 L716.6,1074.7 L711.4,1080.0 L703.8,1080.0 L696.2,1080.0 L688.7,1080.0 L683.0,1075.2 L682.9,1067.6 L679.7,1060.9 L683.0,1054.1 L683.0,1046.6 L683.0,1039.0 L683.0,1031.4 L683.0,1023.9 L683.0,1016.3 L683.0,1008.7 L679.8,1002.0 L679.6,994.4 L677.3,986.8 L671.0,982.4 L663.4,982.4 L655.9,982.4 L648.3,982.4 L640.7,982.4 L633.2,982.3 L626.4,978.9 L619.7,975.5 L613.0,972.3 L605.4,972.3 L598.3,969.1 L590.7,967.5 L588.8,959.9 L588.8,952.4 L591.8,945.2 L592.2,937.6 L592.2,930.1 L592.2,922.5 L592.2,914.9 L592.2,907.3 L594.0,899.8 L595.5,892.2 L595.5,884.6 L595.5,877.1 L595.5,869.5 L595.5,861.9 L596.0,854.4 L598.9,847.2 L598.9,839.6 L601.1,832.1 L602.2,824.5 L602.2,816.9 L602.2,809.4 L602.2,801.8 L602.2,794.2 L602.2,786.6 L602.2,779.1 L605.6,772.3 L605.6,764.8 L605.6,757.2 L605.6,749.6 L605.6,742.1 L600.4,736.8 L594.0,732.0 L590.7,725.2 L588.8,717.7 L588.8,710.1 L588.8,702.5 L590.3,695.0 L592.2,687.4 L594.7,680.2 L598.1,673.5 L601.5,666.8 L602.8,659.2 L606.1,652.5 L609.5,645.7 L612.3,638.6 L615.5,631.9 L617.2,624.3 L620.5,617.6 L622.5,610.0 L625.9,603.3 L629.2,596.5 L629.2,589.0 L632.2,581.8 L632.5,574.2 L632.5,566.7 L632.5,559.1 L632.5,551.5 L632.5,544.0 L632.5,536.4 L630.3,529.2 L629.2,521.7 L629.2,514.1 L632.4,507.4 L635.7,500.6 L639.9,493.9 L643.4,487.2 L648.7,481.7 L654.2,476.2 L657.6,469.5 L663.0,464.0 L666.7,457.3 L671.8,451.9 L675.2,445.1 L678.5,438.4 L679.3,430.8 L676.0,424.1 L670.6,418.3 L663.0,417.5 L657.1,422.8 L649.6,423.9 L642.5,421.1 L637.4,415.3 L634.0,408.5 L628.1,403.7 L625.8,396.3 L625.8,388.8 L623.5,381.2 L617.2,376.8 L609.6,376.6 L605.3,370.3 L602.2,363.1 L602.2,355.5 L604.1,348.0 L607.5,341.2 L613.0,335.8 L616.5,329.0 L621.8,323.6 L628.1,319.5 L634.0,314.7 L640.7,311.4 L646.6,306.3 L654.2,304.6 Z";
+const couplePaths = [
+  { d: COUPLE_MAN,   path: new Path2D(COUPLE_MAN),   len: pathLength(COUPLE_MAN),   t0: 0.8, dur: 4.0 },
+  { d: COUPLE_WOMAN, path: new Path2D(COUPLE_WOMAN), len: pathLength(COUPLE_WOMAN), t0: 4.8, dur: 3.6 }
+];
+function drawCouple(el){
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  glowBg(270, 500, 430, 'rgba(255,80,150,0.20)', 'rgba(160,80,255,0.10)',
+         0.5 + 0.5 * clamp01((el - 9.2) / 3.4));
+  drawSparkles(el, clamp01((el - 2) / 5));
+  // crescent moon, top-right (moonMask: 905,272 r96 minus 946,254 r84, /2)
+  const moonA = clamp01(el / 2.5);
+  if (moonA > 0){
+    ctx.globalAlpha = moonA;
+    const mg = ctx.createLinearGradient(420, 70, 510, 190);
+    mg.addColorStop(0, '#cf9fc4'); mg.addColorStop(0.55, '#a58fc6'); mg.addColorStop(1, '#6f97d9');
+    const moon = new Path2D();
+    moon.arc(466, 128, 46, 0, 7); moon.arc(486, 119, 40, 0, 7);
+    ctx.shadowColor = 'rgba(207,159,196,0.8)'; ctx.shadowBlur = 26;
+    ctx.fillStyle = mg; ctx.fill(moon, 'evenodd');
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
+  // quote (original Short text)
+  ctx.textAlign = 'center'; ctx.fillStyle = '#f7eaf2';
+  ctx.shadowColor = 'rgba(255,105,180,0.45)'; ctx.shadowBlur = 16;
+  ctx.font = 'italic bold 35px Georgia';
+  ctx.globalAlpha = clamp01((el - 1.2) / 1.2);
+  ctx.fillText('Under the same moon,', 252, 72);
+  ctx.globalAlpha = clamp01((el - 2.4) / 1.2);
+  ctx.fillText('two hearts, one story.', 252, 118);
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  // hill under their feet (hillGrad #7b4bb7 -> #241040)
+  const hillA = clamp01((el - 6) / 3);
+  if (hillA > 0){
+    const hg = ctx.createLinearGradient(0, 615, 0, 920);
+    hg.addColorStop(0, '#7b4bb7'); hg.addColorStop(1, '#241040');
+    ctx.globalAlpha = 0.85 * hillA; ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.ellipse(270, 775, 345, 165, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // traced couple: translate(65,105) scale(0.88) in 1080 space, /2, +140 down
+  const breathe = el > 12.6 ? 1 + 0.012 * Math.sin((el - 12.6) * Math.PI * 2 / 2.2) : 1;
+  ctx.save();
+  ctx.translate(270, 500); ctx.scale(breathe, breathe); ctx.translate(-270, -500);
+  ctx.translate(32.5, 192.5); ctx.scale(0.44, 0.44);
+  const grad = ctx.createLinearGradient(0, 200, 0, 1080);
+  grad.addColorStop(0, '#cf9fc4'); grad.addColorStop(0.5, '#a58fc6'); grad.addColorStop(1, '#6f97d9');
+  couplePaths.forEach((o, i) => {
+    const fillA = 0.96 * clamp01((el - 8.8 - i * 0.5) / 3);
+    if (fillA > 0){ ctx.globalAlpha = fillA; ctx.fillStyle = grad; ctx.fill(o.path); ctx.globalAlpha = 1; }
+  });
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  couplePaths.forEach(o => {
+    const p = clamp01((el - o.t0) / o.dur);
+    if (p <= 0) return;
+    const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    ctx.setLineDash([o.len, o.len]);
+    ctx.lineDashOffset = o.len * (1 - eased);
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = '#ff5fa2'; ctx.lineWidth = 16;
+    ctx.stroke(o.path);
+    ctx.globalAlpha = 1; ctx.strokeStyle = grad; ctx.lineWidth = 5;
+    ctx.stroke(o.path);
+    ctx.setLineDash([]);
+  });
+  ctx.restore();
+  // names under the couple
+  if (el > 10.5){
+    ctx.globalAlpha = clamp01((el - 10.5) / 1.5);
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(255,105,180,0.55)'; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#f7eaf2'; ctx.font = 'italic bold 42px Georgia';
+    ctx.fillText(S.name1 + '  ♥  ' + S.name2, W/2, 822);
+    ctx.shadowBlur = 0;
+    if (S.msgProvided){
+      ctx.fillStyle = '#e8d7f2'; ctx.font = 'italic 27px Georgia';
+      ctx.fillText(S.message, W/2, 868);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ---- Flower: big pink rose (original, vscode-rose) ---- */
+const f1 = n => n.toFixed(1);
+function petalD(cx, cy, ang, L, Wd){
+  const a = ang * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a),
+        vx = Math.cos(a), vy = Math.sin(a);
+  const P = (al, ac) => [cx + ux * al + vx * ac, cy + uy * al + vy * ac];
+  const seg = (p1, p2, p3) =>
+    'C' + f1(p1[0]) + ' ' + f1(p1[1]) + ' ' + f1(p2[0]) + ' ' + f1(p2[1]) +
+    ' ' + f1(p3[0]) + ' ' + f1(p3[1]);
+  const d = 'M' + f1(cx) + ' ' + f1(cy) + ' ' +
+    seg(P(L*.16,-Wd*.60), P(L*.52,-Wd),    P(L*.84,-Wd*.58)) + ' ' +
+    seg(P(L*.99,-Wd*.30), P(L*1.03,-Wd*.02), P(L*.96,Wd*.14)) + ' ' +
+    seg(P(L*.88,Wd*.46),  P(L*.58,Wd*1.08),  P(L*.28,Wd*.56)) + ' ' +
+    seg(P(L*.12,Wd*.28),  P(L*.03,Wd*.10),   P(0,0)) + ' Z';
+  const arc = 'M' + f1(P(L*.84,-Wd*.58)[0]) + ' ' + f1(P(L*.84,-Wd*.58)[1]) + ' ' +
+    seg(P(L*.99,-Wd*.10), P(L*.92,Wd*.38), P(L*.72,Wd*.62));
+  return { d, arc };
+}
+function leafletD(cx, cy, ang, L, Wd){
+  const a = ang * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a),
+        vx = Math.cos(a), vy = Math.sin(a);
+  const P = (al, ac) => [cx + ux * al + vx * ac, cy + uy * al + vy * ac];
+  let d = 'M' + f1(cx) + ' ' + f1(cy);
+  const N = 6, wAt = t => Wd * Math.sin(Math.PI * Math.min(t * 1.12, 1)) * 0.5;
+  for (let i = 0; i < N; i++){
+    const t0 = i / N, t1 = (i + 1) / N;
+    const m = P(L * (t0 + t1) / 2, -(Math.max(wAt(t0), wAt(t1)) + 9));
+    d += ' C' + f1(P(L*t0,-wAt(t0))[0]) + ' ' + f1(P(L*t0,-wAt(t0))[1]) + ' ' +
+         f1(m[0]) + ' ' + f1(m[1]) + ' ' +
+         f1(P(L*t1,-wAt(t1))[0]) + ' ' + f1(P(L*t1,-wAt(t1))[1]);
+  }
+  for (let i = N - 1; i >= 0; i--){
+    const t0 = (i + 1) / N, t1 = i / N;
+    const m = P(L * (t0 + t1) / 2, (Math.max(wAt(t0), wAt(t1)) + 9));
+    d += ' C' + f1(P(L*t0,wAt(t0))[0]) + ' ' + f1(P(L*t0,wAt(t0))[1]) + ' ' +
+         f1(m[0]) + ' ' + f1(m[1]) + ' ' +
+         f1(P(L*t1,wAt(t1))[0]) + ' ' + f1(P(L*t1,wAt(t1))[1]);
+  }
+  const vein = 'M' + f1(P(6,0)[0]) + ' ' + f1(P(6,0)[1]) +
+               ' L' + f1(P(L*.96,0)[0]) + ' ' + f1(P(L*.96,0)[1]);
+  return { d: d + ' Z', vein };
+}
+const PETAL_GRADS = [
+  ['#e83e6b', '#a8123c'], ['#f45b84', '#c21847'], ['#fb7d9d', '#dd2f5e'],
+  ['#ffa4bb', '#f0517c'], ['#ffc2d1', '#fb7d9d']
+];
+const rosePetals = [];
+{
+  const layers = [[8,272,196,8],[7,220,170,34],[6,168,142,60],[5,120,114,22],[4,80,86,64]];
+  const jit = [0,-7,5,-4,8,-6,3,-3], lj = [1,.94,1.05,.97,1.03,.95,1,.98];
+  let order = 0;
+  layers.forEach(([count, L, Wd, off], li) => {
+    for (let i = 0; i < count; i++){
+      const ang = off + i * 360 / count + jit[i % 8];
+      const { d, arc } = petalD(540, 552, ang, L * lj[i % 8], Wd);
+      rosePetals.push({
+        path: new Path2D(d), arc: new Path2D(arc), li, len: L * 2.4,
+        t0: 3.4 + order * 0.22, spin: (i % 2 ? 1 : -1) * (14 + li * 3)
+      });
+      order++;
     }
   });
-  // centre
-  ctx.fillStyle = '#fff3b0';
-  ctx.beginPath(); ctx.arc(CX, CY, 42 * grow * breathe, 0, 7); ctx.fill();
-  ctx.fillStyle = '#c9a24d';
-  for (let i = 0; i < 14; i++){
-    const a = i * 2.4, r = 12 + (i % 4) * 8;
-    ctx.beginPath();
-    ctx.arc(CX + Math.cos(a) * r, CY + Math.sin(a) * r, 3.5, 0, 7); ctx.fill();
+}
+const roseSepals = [125,155,180,205,235].map((ang, i) => ({
+  path: new Path2D(petalD(540, 688, ang, 128, 40).d), t0: 2.8 + i * 0.18
+}));
+const roseLeaves = [[532, 888, -1, 1, 1.6], [540, 1006, 1, 0.92, 2.3]].map(([bx, by, dir, scale, t0]) => {
+  const ex = bx + dir * 95 * scale, ey = by - 38 * scale;
+  return { bx, by, ex, ey, t0, leaflets: [[dir*88,168,62],[dir*48,138,54],[dir*128,132,52]].map(([ang, L, Wd]) => {
+    const { d, vein } = leafletD(ex, ey, ang, L * scale, Wd * scale);
+    return { path: new Path2D(d), vein: new Path2D(vein) };
+  })};
+});
+const roseStem = new Path2D('M540 706 C522 820 552 940 508 1090');
+const roseThorns = [
+  'M528 790 L494 806 L532 820 Z', 'M548 930 L582 946 L544 960 Z',
+  'M524 1040 L490 1056 L528 1070 Z'
+].map(d => new Path2D(d));
+let roseSpiral, roseSpiralLen = 0;
+{
+  let sd = '', prev = null;
+  for (let i = 0; i <= 110; i++){
+    const t = i / 110, a = t * Math.PI * 4.6 + 0.6, r = 5 + t * 44;
+    const x = 540 + Math.cos(a) * r, y = 552 + Math.sin(a) * r * 0.92;
+    if (prev) roseSpiralLen += Math.hypot(x - prev[0], y - prev[1]);
+    prev = [x, y];
+    sd += (i ? 'L' : 'M') + f1(x) + ' ' + f1(y);
   }
+  roseSpiral = new Path2D(sd);
+}
+function drawFlower(el){
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  glowBg(270, 420, 440, 'rgba(255,70,120,0.20)', 'rgba(190,40,90,0.10)',
+         clamp01((el - 1) / 4));
+  drawSparkles(el, clamp01((el - 6) / 3.5));
+  // hook + quote (original Short text)
+  ctx.textAlign = 'center';
+  ctx.shadowColor = 'rgba(255,105,150,0.5)'; ctx.shadowBlur = 14;
+  ctx.fillStyle = '#fdf3e7'; ctx.font = 'italic 21px Georgia';
+  ctx.globalAlpha = clamp01(el / 1.1);
+  ctx.fillText('She said roses die… so I coded one forever', W/2, 44);
+  ctx.fillStyle = '#f7eaf2'; ctx.font = 'italic bold 40px Georgia';
+  ctx.globalAlpha = clamp01((el - 1.2) / 1.1);
+  ctx.fillText('Every petal', W/2, 104);
+  ctx.globalAlpha = clamp01((el - 2.4) / 1.1);
+  ctx.fillText('took a line of code.', W/2, 154);
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  // rose in original 1080x1098 space, scaled to canvas
+  const ramp = clamp01((el - 11.5) / 2.5);
+  const sway = ramp * 0.9 * Math.sin(Math.max(0, el - 11.5) * Math.PI * 2 / 5.2);
+  const breathe = 1 + ramp * 0.012 * Math.sin(Math.max(0, el - 11.5) * Math.PI * 2 / 3.4);
+  ctx.save();
+  ctx.translate(-43, 92); ctx.scale(0.58, 0.58);
+  ctx.translate(508, 1090); ctx.rotate(sway * Math.PI / 180); ctx.translate(-508, -1090);
+  ctx.translate(540, 552); ctx.scale(breathe, breathe); ctx.translate(-540, -552);
+  const leafGrad = ctx.createLinearGradient(300, 700, 780, 1080);
+  leafGrad.addColorStop(0, '#57b878'); leafGrad.addColorStop(1, '#24713f');
+  // stem (traced)
+  const stemP = clamp01((el - 0.8) / 2.4);
+  if (stemP > 0){
+    ctx.lineCap = 'round';
+    ctx.setLineDash([430, 430]); ctx.lineDashOffset = 430 * (1 - stemP);
+    ctx.globalAlpha = 0.3; ctx.strokeStyle = '#57b878'; ctx.lineWidth = 26;
+    ctx.stroke(roseStem);
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#3d9e63'; ctx.lineWidth = 15;
+    ctx.stroke(roseStem);
+    ctx.setLineDash([]);
+  }
+  // compound leaves
+  for (const leaf of roseLeaves){
+    const u = clamp01((el - leaf.t0) / 1.6);
+    if (u <= 0) continue;
+    const e = easeOut(u), s = 0.35 + 0.65 * e;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, u * 1.6);
+    ctx.translate(leaf.bx, leaf.by); ctx.scale(s, s); ctx.translate(-leaf.bx, -leaf.by);
+    ctx.strokeStyle = '#3d9e63'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(leaf.bx, leaf.by); ctx.lineTo(leaf.ex, leaf.ey); ctx.stroke();
+    for (const lf of leaf.leaflets){
+      ctx.fillStyle = leafGrad; ctx.fill(lf.path);
+      ctx.strokeStyle = '#1e5c33'; ctx.lineWidth = 3; ctx.stroke(lf.path);
+      ctx.globalAlpha = Math.min(1, u * 1.6) * 0.8;
+      ctx.strokeStyle = '#a8dcb8'; ctx.lineWidth = 3.5; ctx.stroke(lf.vein);
+      ctx.globalAlpha = Math.min(1, u * 1.6);
+    }
+    ctx.restore();
+  }
+  // thorns
+  ctx.globalAlpha = clamp01((el - 2.6) / 1.2);
+  ctx.fillStyle = '#b07a4a';
+  for (const th of roseThorns) ctx.fill(th);
+  ctx.globalAlpha = 1;
+  // sepals
+  for (const sp of roseSepals){
+    const u = clamp01((el - sp.t0) / 1);
+    if (u <= 0) continue;
+    ctx.globalAlpha = u; ctx.fillStyle = leafGrad; ctx.fill(sp.path);
+    ctx.strokeStyle = '#1e5c33'; ctx.lineWidth = 3; ctx.stroke(sp.path);
+    ctx.globalAlpha = 1;
+  }
+  // petals, outer layer first
+  const grads = PETAL_GRADS.map(([top, bot]) => {
+    const g = ctx.createLinearGradient(0, 280, 0, 820);
+    g.addColorStop(0, top); g.addColorStop(1, bot); return g;
+  });
+  for (const p of rosePetals){
+    const u = clamp01((el - p.t0) / 1.7);
+    if (u <= 0) continue;
+    const e = easeOut(u), s = 0.22 + 0.78 * e, rot = p.spin * (1 - e) * Math.PI / 180;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, u * 2.2);
+    ctx.translate(540, 552); ctx.rotate(rot); ctx.scale(s, s); ctx.translate(-540, -552);
+    ctx.fillStyle = grads[p.li]; ctx.fill(p.path);
+    ctx.strokeStyle = '#8f0f36'; ctx.lineWidth = 3.5;
+    ctx.setLineDash([p.len, p.len]);
+    ctx.lineDashOffset = p.len * (1 - Math.min(1, u * 1.25));
+    ctx.stroke(p.path); ctx.setLineDash([]);
+    ctx.globalAlpha = Math.min(1, u * 2.2) * 0.55;
+    ctx.strokeStyle = '#ffd0dd'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.stroke(p.arc);
+    ctx.restore();
+  }
+  // spiral centre
+  const spP = clamp01((el - 10.2) / 1.8);
+  if (spP > 0){
+    ctx.globalAlpha = 0.85; ctx.strokeStyle = '#b8123f';
+    ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.setLineDash([roseSpiralLen, roseSpiralLen]);
+    ctx.lineDashOffset = roseSpiralLen * (1 - spP);
+    ctx.stroke(roseSpiral); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  ctx.restore();
   // name + message
-  if (el > 2.2){
-    ctx.globalAlpha = Math.min(1, (el - 2.2) / 1.2);
+  if (el > 9){
+    ctx.globalAlpha = clamp01((el - 9) / 1.5);
     ctx.textAlign = 'center';
-    ctx.fillStyle = S.color1; ctx.font = 'italic bold 46px Georgia';
-    ctx.fillText(S.name2, W/2, 812);
-    ctx.fillStyle = '#fff7e8'; ctx.font = 'italic 28px Georgia';
-    ctx.fillText(S.message, W/2, 860);
+    ctx.shadowColor = 'rgba(255,105,150,0.55)'; ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ffd7e4'; ctx.font = 'italic bold 46px Georgia';
+    ctx.fillText(S.name2, W/2, 826);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#f7eaf2'; ctx.font = 'italic 28px Georgia';
+    ctx.fillText(S.message, W/2, 874);
     ctx.globalAlpha = 1;
   }
 }
 
-/* ---- Christmas tree (adapted from live-animation drawTree) ---- */
+/* ---- Christmas tree (original, christmas_tree.py) ---- */
+const treeLights = [];
+{
+  let s5 = 5;
+  const rnd5 = () => { s5 = (s5 * 1103515245 + 12345) % 2147483648; return s5 / 2147483648; };
+  const cols = ['rgb(255,90,90)', 'rgb(255,210,90)', 'rgb(120,220,255)'];
+  for (let tier = 0; tier < 4; tier++){
+    const top = 300 + tier * 95;
+    for (let i = 0; i < 14; i++){
+      const spread = 70 + tier * 28;
+      treeLights.push({
+        x: 270 + Math.round((rnd5() * 2 - 1) * spread),
+        y: top + 30 + Math.round(rnd5() * 105) - 70,
+        c: cols[Math.floor(rnd5() * 3)]
+      });
+    }
+  }
+}
 function drawSnow(el, count){
   ctx.fillStyle = '#fff';
   for (let i = 0; i < count; i++){
     const x = (i * 97.3) % W;
     const y = ((i * 53.7 + el * 40 * (1 + (i % 3) * 0.4)) % H);
-    ctx.globalAlpha = 0.9;
-    ctx.beginPath(); ctx.arc(x, y, 2.5 + (i % 3), 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.arc(x, y, 2 + (i % 3), 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }
 function drawChristmas(el){
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#0a1f16'); g.addColorStop(1, '#071a12');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  drawSnow(el, 90);
-  const tiers = [[470, 360], [380, 300], [295, 230], [215, 160]];
-  ctx.fillStyle = '#14532d';
-  for (const [y, w] of tiers){
-    ctx.beginPath(); ctx.moveTo(270, y-150); ctx.lineTo(270-w/2, y); ctx.lineTo(270+w/2, y);
-    ctx.closePath(); ctx.fill();
-  }
-  ctx.fillStyle = '#7c4a21'; ctx.fillRect(250, 470, 40, 50);
-  ctx.font = '54px Arial'; ctx.textAlign = 'center'; ctx.fillStyle = S.color1;
-  ctx.fillText('★', 270, 130);
-  const cols = [S.color1, S.color2, '#ffffff', '#2dd4bf'];
-  for (let i = 0; i < 60; i++){
-    const y = 180 + (i * 37) % 290, spread = (y - 120) * 0.55;
-    const x = 270 + (((i * 89) % 200) - 100) * spread / 110;
-    ctx.globalAlpha = 0.55 + 0.45 * Math.sin(el * 3 + i * 1.7);
-    ctx.fillStyle = cols[i % 4];
-    ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
-  }
+  ctx.fillStyle = 'rgb(6,12,30)'; ctx.fillRect(0, 0, W, H);
+  drawStars(el, 0.9);
+  drawSparkles(el, clamp01(el / 3) * 0.8);
+  drawSnow(el, 70);
+  const DY = -70; // pygame coords shifted up for the taller demo stage
+  // trunk
+  ctx.globalAlpha = clamp01((el - 1.4) / 0.8);
+  ctx.fillStyle = 'rgb(110,72,40)';
+  ctx.fillRect(248, 735 + DY, 44, 60);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#fff'; ctx.font = 'bold ' + S.size + 'px Arial';
-  ctx.fillText(S.message, 270, 620);
-  ctx.fillStyle = S.color1; ctx.font = 'bold ' + (S.size + 10) + 'px Arial';
-  ctx.fillText(S.name2, 270, 690);
+  // 4 green tiers, light-green outline
+  for (let tier = 3; tier >= 0; tier--){
+    const p = easeOut(clamp01((el - 0.3 - tier * 0.35) / 0.8));
+    if (p <= 0) continue;
+    const top = 280 + tier * 95 + DY, halfW = 95 + tier * 42, h = 150;
+    const baseY = top + h;
+    ctx.save();
+    ctx.globalAlpha = p;
+    ctx.translate(270, baseY); ctx.scale(0.6 + 0.4 * p, p); ctx.translate(-270, -baseY);
+    ctx.beginPath();
+    ctx.moveTo(270, top); ctx.lineTo(270 - halfW, baseY); ctx.lineTo(270 + halfW, baseY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgb(24,120,70)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(170,255,200,0.55)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
+  }
+  // snow ground
+  const snowA = clamp01((el - 1.2) / 1);
+  if (snowA > 0){
+    ctx.globalAlpha = 0.96 * snowA; ctx.fillStyle = '#eaf4ff';
+    ctx.beginPath(); ctx.ellipse(270, 800 + DY, 238, 36, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.7 * snowA; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(270, 792 + DY, 190, 26, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // big gold star
+  const starP = easeOut(clamp01((el - 1.8) / 0.7));
+  if (starP > 0){
+    const r = 34 * starP * (1 + 0.05 * Math.sin(el * 2.4));
+    ctx.save();
+    ctx.shadowColor = 'rgba(255,201,71,0.9)'; ctx.shadowBlur = 30;
+    ctx.fillStyle = 'rgb(255,201,71)';
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++){
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rad = i % 2 === 0 ? r : r * 0.45;
+      const x = 270 + rad * Math.cos(a), y = 262 + DY + rad * Math.sin(a);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  // multicolor twinkling lights
+  const lightA = clamp01((el - 2.2) / 1.2);
+  if (lightA > 0){
+    treeLights.forEach((l, i) => {
+      const glow = 0.5 + 0.5 * Math.sin(el * 3 + i);
+      ctx.globalAlpha = lightA * (0.18 + 0.22 * glow);
+      ctx.fillStyle = l.c;
+      ctx.beginPath(); ctx.arc(l.x, l.y, 7 + 3 * glow, 0, 7); ctx.fill();
+      ctx.globalAlpha = lightA;
+      ctx.beginPath(); ctx.arc(l.x, l.y, 4 + 3 * glow, 0, 7); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+  // gold italic greeting
+  if (el > 3){
+    ctx.globalAlpha = clamp01((el - 3) / 1.4);
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(255,201,71,0.75)'; ctx.shadowBlur = 22;
+    ctx.fillStyle = '#ffd76a'; ctx.font = 'italic bold 44px Georgia';
+    const who = S.name2 || S.name1;
+    ctx.fillText(S.message + (who ? ', ' + who : ''), W/2, 852);
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
 }
 
 function frame(now){
   const el = (now - start) / 1000;
-  if (scene === 'christmas'){ drawChristmas(el); }
-  else {
-    bg();
-    if (scene === 'heart') drawHeart(el);
-    else if (scene === 'couple') drawCouple(el);
-    else drawFlower(el);
-  }
+  if (scene === 'heart'){ bg(); drawHeart(el); }
+  else if (scene === 'couple') drawCouple(el);
+  else if (scene === 'flower') drawFlower(el);
+  else drawChristmas(el);
   raf = requestAnimationFrame(frame);
 }
 function play(){
