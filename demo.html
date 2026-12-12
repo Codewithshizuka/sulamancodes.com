@@ -90,7 +90,7 @@
 /* ============================================================
    Sulaiman Codes — Python live demo (demo.html)
    Scenes: ?scene=heart | couple | flower | christmas
-   Optional names: ?n1=Sully&n2=Namma  (defaults Sully & Namma)
+   Optional names: ?n1=Your Name&n2=My Love  (defaults Your Name & My Love)
    Heart: gold + purple site theme. Couple / flower / Christmas:
    the ORIGINAL Short animations, restored as uploaded.
    ============================================================ */
@@ -104,8 +104,8 @@ if (scene === 'christmas-tree') scene = 'christmas';
 if (['heart','couple','flower','christmas'].indexOf(scene) < 0) scene = 'heart';
 
 const S = {
-  name1: params.get('n1') || (scene === 'christmas' ? 'Emma' : 'Sully'),
-  name2: params.get('n2') || (scene === 'christmas' ? '' : 'Namma'),
+  name1: params.get('n1') || (scene === 'christmas' ? 'Emma' : 'Your Name'),
+  name2: params.get('n2') || (scene === 'christmas' ? '' : 'My Love'),
   message: params.get('msg') || (scene === 'christmas' ? 'Merry Christmas'
                                  : scene === 'flower' ? 'A flower for you' : ''),
   msgProvided: !!params.get('msg'),

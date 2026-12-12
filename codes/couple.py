@@ -21,7 +21,7 @@ PINK = (255, 106, 169)
 PURPLE = (231, 84, 200)
 BLUE = (91, 140, 255)
 QUOTE = ["Under the same moon,", "two hearts, one story."]
-NAMES = ["Sully", "Namma"]
+NAMES = ["Your Name", "My Love"]
 
 
 def ease_out(x):

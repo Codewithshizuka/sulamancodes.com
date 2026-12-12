@@ -13,8 +13,8 @@ import random
 import pygame
 
 # ================= EDIT HERE =================
-NAME_1 = "Sully"
-NAME_2 = "Namma"
+NAME_1 = "Your Name"
+NAME_2 = "My Love"
 QUOTE_LINE_1 = "Some feelings"
 QUOTE_LINE_2 = "are written in code."
 HEART_COLOR_1 = (255, 106, 169)   # pink
