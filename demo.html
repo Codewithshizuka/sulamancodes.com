@@ -90,7 +90,8 @@
 /* ============================================================
    Sulaiman Codes — Python live demo (demo.html)
    Scenes: ?scene=heart | couple | flower | christmas
-   Optional names: ?n1=Your Name&n2=My Love  (defaults Your Name & My Love)
+   Heart and Couple show no names (as originally uploaded).
+   Flower / Christmas names: ?n1=&n2= (defaults kept as-is)
    Heart: gold + purple site theme. Couple / flower / Christmas:
    the ORIGINAL Short animations, restored as uploaded.
    ============================================================ */
@@ -103,9 +104,10 @@ let scene = (params.get('scene') || 'heart').toLowerCase();
 if (scene === 'christmas-tree') scene = 'christmas';
 if (['heart','couple','flower','christmas'].indexOf(scene) < 0) scene = 'heart';
 
+const NO_NAMES = (scene === 'heart' || scene === 'couple');
 const S = {
-  name1: params.get('n1') || (scene === 'christmas' ? 'Emma' : 'Your Name'),
-  name2: params.get('n2') || (scene === 'christmas' ? '' : 'My Love'),
+  name1: NO_NAMES ? '' : (params.get('n1') || (scene === 'christmas' ? 'Emma' : '')),
+  name2: NO_NAMES ? '' : (params.get('n2') || (scene === 'flower' ? 'My Love' : '')),
   message: params.get('msg') || (scene === 'christmas' ? 'Merry Christmas'
                                  : scene === 'flower' ? 'A flower for you' : ''),
   msgProvided: !!params.get('msg'),
@@ -115,7 +117,7 @@ const S = {
 };
 
 const TITLES = {
-  heart:     ['Glowing Heart', 'Part 1 — the glowing heart with two names inside.'],
+  heart:     ['Glowing Heart', 'Part 1 — the glowing heart animation.'],
   couple:    ['Couple Under the Moon', 'Part 1 — the original traced couple under the moon.'],
   flower:    ['Pink Rose', 'The original big pink rose from the Short — every petal, a line of code.'],
   christmas: ['Christmas Tree', 'Part 2 — the original Christmas tree with lights, snow and your name.']
@@ -187,11 +189,12 @@ function drawHeart(el){
     ctx.beginPath(); scaled.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
     ctx.closePath(); ctx.stroke();
   }
-  if (el > 9.5){
+  if (el > 9.5 && (S.name1 || S.name2)){
     ctx.globalAlpha = Math.min(1, (el - 9.5) / 1.5);
     ctx.fillStyle = '#241631'; ctx.textAlign = 'center';
     ctx.font = 'italic bold 46px Georgia';
-    ctx.fillText(S.name1, W/2, 332); ctx.fillText(S.name2, W/2, 396);
+    if (S.name1) ctx.fillText(S.name1, W/2, 332);
+    if (S.name2) ctx.fillText(S.name2, W/2, 396);
     ctx.globalAlpha = 1;
   }
   if (el > 11){
@@ -317,18 +320,12 @@ function drawCouple(el){
     ctx.setLineDash([]);
   });
   ctx.restore();
-  // names under the couple
-  if (el > 10.5){
+  // No names under the couple (original uploaded version had none).
+  if (el > 10.5 && S.msgProvided){
     ctx.globalAlpha = clamp01((el - 10.5) / 1.5);
     ctx.textAlign = 'center';
-    ctx.shadowColor = 'rgba(255,105,180,0.55)'; ctx.shadowBlur = 18;
-    ctx.fillStyle = '#f7eaf2'; ctx.font = 'italic bold 42px Georgia';
-    ctx.fillText(S.name1 + '  ♥  ' + S.name2, W/2, 822);
-    ctx.shadowBlur = 0;
-    if (S.msgProvided){
-      ctx.fillStyle = '#e8d7f2'; ctx.font = 'italic 27px Georgia';
-      ctx.fillText(S.message, W/2, 868);
-    }
+    ctx.fillStyle = '#e8d7f2'; ctx.font = 'italic 27px Georgia';
+    ctx.fillText(S.message, W/2, 868);
     ctx.globalAlpha = 1;
   }
 }

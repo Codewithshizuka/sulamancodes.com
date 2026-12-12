@@ -1,10 +1,11 @@
-"""Glowing heart with two names - a small Pygame animation.
+"""Glowing heart - a small Pygame animation.
 
 Run:  pip install pygame
       python heart.py
 
 Edit only the lines in the EDIT HERE section below, save with Ctrl+S,
-then run the file again to see your own names inside the heart.
+then run the file again. Names are empty by default (no names shown);
+write your names in NAME_1 / NAME_2 only if you want them inside the heart.
 """
 
 import math
@@ -13,8 +14,8 @@ import random
 import pygame
 
 # ================= EDIT HERE =================
-NAME_1 = "Your Name"
-NAME_2 = "My Love"
+NAME_1 = ""   # write your name here (leave empty for no name)
+NAME_2 = ""   # write your name here (leave empty for no name)
 QUOTE_LINE_1 = "Some feelings"
 QUOTE_LINE_2 = "are written in code."
 HEART_COLOR_1 = (255, 106, 169)   # pink
@@ -97,6 +98,8 @@ def main():
         if elapsed > FILL_END - 1.5:
             alpha = min(255, int(255 * (elapsed - (FILL_END - 1.5)) / 1.5))
             for name, y in ((NAME_1, 330), (NAME_2, 392)):
+                if not name:
+                    continue
                 text = name_font.render(name, True, (255, 255, 255))
                 text.set_alpha(alpha)
                 screen.blit(text, text.get_rect(center=(WIDTH // 2, y)))

@@ -21,7 +21,7 @@ PINK = (255, 106, 169)
 PURPLE = (231, 84, 200)
 BLUE = (91, 140, 255)
 QUOTE = ["Under the same moon,", "two hearts, one story."]
-NAMES = ["Your Name", "My Love"]
+NAMES = ["", ""]   # write your names here (leave empty for no names)
 
 
 def ease_out(x):
@@ -134,7 +134,7 @@ def main():
             for points in SHAPES.values():
                 pygame.draw.polygon(screen, color, scale_points(points), 2)
 
-        # Heart with the couple's names, fading in with the fill.
+        # Heart fading in with the fill (names only if written above).
         if fill > 0:
             heart_pts = [(440, 490), (330, 380), (268, 300), (330, 252),
                          (400, 258), (440, 310), (480, 258), (550, 252),
@@ -145,6 +145,8 @@ def main():
             screen.blit(heart, (0, 0))
             name_font = pygame.font.SysFont("serif", 30, italic=True, bold=True)
             for i, name in enumerate(NAMES):
+                if not name:
+                    continue
                 img = name_font.render(name, True, (255, 245, 250))
                 img.set_alpha(int(255 * fill))
                 screen.blit(img, ((WIDTH - img.get_width()) // 2, 168 + i * 38))
