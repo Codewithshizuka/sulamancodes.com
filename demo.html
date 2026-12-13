@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sulaiman Codes — Python Animation Live Demo</title>
 <meta name="description" content="Watch the Sulaiman Codes Python animations live in your browser — glowing heart, couple, flower and Christmas tree.">
-<script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-</script>
-<script defer src="/_vercel/insights/script.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root{
@@ -79,6 +75,9 @@
   <a href="demo.html?scene=couple" data-scene="couple">Couple</a>
   <a href="demo.html?scene=flower" data-scene="flower">Flower</a>
   <a href="demo.html?scene=christmas" data-scene="christmas">Christmas Tree</a>
+  <a href="demo.html?scene=snow-globe" data-scene="snow-globe">Snow Globe</a>
+  <a href="demo.html?scene=birthday-surprise" data-scene="birthday-surprise">Birthday Surprise</a>
+  <a href="demo.html?scene=ring" data-scene="ring">Ring Proposal</a>
 </nav>
 
 <div class="stage"><canvas id="cv" width="540" height="960"></canvas></div>
@@ -106,12 +105,12 @@ const W = 540, H = 960;
 const params = new URLSearchParams(location.search);
 let scene = (params.get('scene') || 'heart').toLowerCase();
 if (scene === 'christmas-tree') scene = 'christmas';
-if (['heart','couple','flower','christmas'].indexOf(scene) < 0) scene = 'heart';
+if (['heart','couple','flower','christmas','snow-globe','birthday-surprise','ring'].indexOf(scene) < 0) scene = 'heart';
 
 const NO_NAMES = (scene === 'heart' || scene === 'couple');
 const S = {
-  name1: NO_NAMES ? '' : (params.get('n1') || (scene === 'christmas' ? 'Emma' : '')),
-  name2: NO_NAMES ? '' : (params.get('n2') || (scene === 'flower' ? 'My Love' : '')),
+  name1: NO_NAMES ? '' : (params.get('n1') || (['christmas','snow-globe','birthday-surprise','ring'].includes(scene) ? 'Emma' : '')),
+  name2: NO_NAMES ? '' : (params.get('n2') || (scene === 'flower' ? 'My Love' : scene === 'snow-globe' ? 'Liam' : '')),
   message: params.get('msg') || (scene === 'christmas' ? 'Merry Christmas'
                                  : scene === 'flower' ? 'A flower for you' : ''),
   msgProvided: !!params.get('msg'),
@@ -124,7 +123,10 @@ const TITLES = {
   heart:     ['Glowing Heart', 'Part 1 — the glowing heart animation.'],
   couple:    ['Couple Under the Moon', 'Part 1 — the original traced couple under the moon.'],
   flower:    ['Pink Rose', 'The original big pink rose from the Short — every petal, a line of code.'],
-  christmas: ['Christmas Tree', 'Part 2 — the original Christmas tree with lights, snow and your name.']
+  christmas: ['Christmas Tree', 'Part 2 — the original Christmas tree with lights, snow and your name.'],
+  'snow-globe': ['Snow Globe Couple', 'The original snow globe — two names, one little world.'],
+  'birthday-surprise': ['Birthday Surprise', 'The original gift box — balloons, confetti and her name.'],
+  ring: ['Ring Proposal', 'The original ring — she said yes, in code.']
 };
 document.getElementById('demoTitle').innerHTML =
   TITLES[scene][0].replace(/(\S+)$/, '<em>$1.</em>');
@@ -645,12 +647,109 @@ function drawChristmas(el){
   }
 }
 
+/* ---- Batch 2 scenes: ported from the original .py animations ---- */
+function rnd(seed){ let x=seed; return ()=>{ x=(x*1103515245+12345)%2147483648; return x/2147483648; }; }
+const globeSnow=(()=>{const r=rnd(9);return Array.from({length:110},()=>[90+r()*360,120+r()*520,0.4+r()]);})();
+function person(cx,ground,h,color,dress){
+  const hr=h/9;
+  ctx.fillStyle='rgb(245,205,180)'; ctx.beginPath(); ctx.arc(cx,ground-h+hr,hr,0,7); ctx.fill();
+  ctx.fillStyle=color; ctx.beginPath();
+  if(dress){ ctx.moveTo(cx,ground-h+hr*2); ctx.lineTo(cx-h/4,ground); ctx.lineTo(cx+h/4,ground); }
+  else ctx.rect(cx-h/7,ground-h+hr*2,h/3,h-hr*2);
+  ctx.closePath(); ctx.fill();
+}
+function drawSnowGlobe(el){
+  ctx.fillStyle='rgb(8,14,36)'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgb(190,225,255)'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.arc(270,400,235,0,7); ctx.stroke();
+  ctx.fillStyle='rgb(240,248,255)';
+  ctx.beginPath(); ctx.ellipse(270,605,150,45,0,0,7); ctx.fill();
+  ctx.fillStyle='rgb(24,120,70)'; ctx.beginPath();
+  ctx.moveTo(185,430); ctx.lineTo(140,560); ctx.lineTo(230,560); ctx.closePath(); ctx.fill();
+  person(300,610,190,'rgb(40,50,90)',false);
+  person(368,610,178,'rgb(200,60,90)',true);
+  ctx.fillStyle='#fff';
+  globeSnow.forEach((sn,i)=>{
+    const yy=140+((sn[1]+el*38*sn[2])%480), xx=sn[0]+12*Math.sin(el+i);
+    if((xx-270)**2+(yy-400)**2<225**2){ ctx.beginPath(); ctx.arc(xx,yy,3,0,7); ctx.fill(); }
+  });
+  ctx.fillStyle='rgb(120,72,40)'; ctx.fillRect(140,640,260,54);
+  ctx.fillStyle='rgb(255,240,210)'; ctx.font='48px Georgia'; ctx.textAlign='center';
+  ctx.fillText(S.name1+'  &  '+S.name2,270,786);
+}
+const balloons=(()=>{const cols=['rgb(255,106,169)','rgb(255,201,71)','rgb(120,220,255)','rgb(183,139,255)'];
+  return Array.from({length:9},(_,i)=>[70+i*50,cols[i%4]]);})();
+const confetti=(()=>{const r=rnd(14),cols=['rgb(255,106,169)','rgb(255,201,71)','rgb(125,255,176)'];
+  return Array.from({length:90},()=>[30+r()*480,-200+r()*500,cols[Math.floor(r()*3)]]);})();
+function drawBirthdaySurprise(el){
+  const now=el%16;
+  ctx.fillStyle='rgb(16,8,34)'; ctx.fillRect(0,0,W,H);
+  const open=Math.min(1,Math.max(0,(now-5)/2.5));
+  ctx.fillStyle='rgb(255,106,169)'; ctx.fillRect(170,620,200,170);
+  ctx.fillStyle='rgb(255,201,71)'; ctx.fillRect(255,620,30,170);
+  const lidY=575-330*open;
+  ctx.fillStyle='rgb(214,51,110)'; ctx.fillRect(155,lidY,230,52);
+  ctx.fillStyle='rgb(255,201,71)'; ctx.fillRect(255,lidY,30,52);
+  if(open>0.25) balloons.forEach((b,i)=>{
+    const y=640-(now-5.6)*(46+i*4), x=b[0]+16*Math.sin(now*2+i);
+    if(y>90){
+      ctx.strokeStyle='rgb(220,220,235)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(x,y+44); ctx.lineTo(270,625); ctx.stroke();
+      ctx.fillStyle=b[1]; ctx.beginPath(); ctx.ellipse(x,y,34,44,0,0,7); ctx.fill();
+    }
+  });
+  if(now>6) confetti.forEach(c=>{
+    const yy=(c[1]+(now-6)*130)%900;
+    ctx.fillStyle=c[2]; ctx.fillRect(c[0],yy,9,14);
+  });
+  if(now>8){
+    ctx.globalAlpha=Math.min(1,(now-8)/1.2);
+    ctx.fillStyle='rgb(255,240,215)'; ctx.font='56px Georgia'; ctx.textAlign='center';
+    ctx.fillText('Happy Birthday, '+S.name1,270,871);
+    ctx.globalAlpha=1;
+  }
+}
+const ringSparkles=(()=>{const r=rnd(21);return Array.from({length:70},()=>[60+r()*420,180+r()*440]);})();
+function drawRingScene(el){
+  const now=el%16;
+  ctx.fillStyle='rgb(10,8,30)'; ctx.fillRect(0,0,W,H);
+  const open=Math.min(1,Math.max(0,(now-4.5)/2.6));
+  const lidH=150*(1-open)+18;
+  ctx.fillStyle='rgb(150,24,64)'; ctx.fillRect(140,610-lidH,260,lidH);
+  if(open>0.15){
+    const ry=610-150*open, r=74;
+    ctx.strokeStyle='rgb(255,201,71)'; ctx.lineWidth=13;
+    ctx.beginPath(); ctx.arc(270,ry,r,0,7); ctx.stroke();
+    const pts=[[270-r/2,ry-r-6],[270-r/4,ry-r-52],[270+r/4,ry-r-52],[270+r/2,ry-r-6],[270,ry-r+42]];
+    ctx.fillStyle='rgb(190,235,255)'; ctx.beginPath();
+    pts.forEach((pt,i)=> i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=3; ctx.stroke();
+    ringSparkles.forEach((sp,i)=>{
+      const tw=0.5+0.5*Math.sin(now*5+i*1.7);
+      if(tw>0.72){ ctx.fillStyle='rgb(255,250,220)';
+        ctx.beginPath(); ctx.arc(sp[0],sp[1],2+3*tw,0,7); ctx.fill(); }
+    });
+  }
+  ctx.fillStyle='rgb(122,18,52)'; ctx.fillRect(140,610,260,150);
+  ctx.fillStyle='rgb(160,28,70)'; ctx.fillRect(140,610,260,34);
+  if(now>8.5){
+    ctx.globalAlpha=Math.min(1,(now-8.5)/1.2);
+    ctx.fillStyle='rgb(255,240,215)'; ctx.font='58px Georgia'; ctx.textAlign='center';
+    ctx.fillText('She said YES, '+S.name1,270,861);
+    ctx.globalAlpha=1;
+  }
+}
+
 function frame(now){
   const el = (now - start) / 1000;
   if (scene === 'heart'){ bg(); drawHeart(el); }
   else if (scene === 'couple') drawCouple(el);
   else if (scene === 'flower') drawFlower(el);
-  else drawChristmas(el);
+  else if (scene === 'christmas') drawChristmas(el);
+  else if (scene === 'snow-globe') drawSnowGlobe(el);
+  else if (scene === 'birthday-surprise') drawBirthdaySurprise(el);
+  else drawRingScene(el);
   raf = requestAnimationFrame(frame);
 }
 function play(){
