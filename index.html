@@ -353,10 +353,10 @@ body{background:radial-gradient(900px 500px at 85% -5%,rgba(124,58,237,.35),tran
 <!-- PART: PACKAGES (customised by us — original prices, cheaper than market) -->
 <section class="section" id="packages"><div class="section-head"><p class="eyebrow">// customised by us</p><h2>Packages — <em>made for you.</em></h2><p>Want us to add your name, pictures and song? Pick a package, send the form below, and we email you the ready link. Honest prices, no hidden charges.</p></div>
 <div class="packs">
-<div class="pack"><h3>Basic</h3><p class="for">One sweet page, ready to send.</p><p class="price">Rs. 899</p><ul><li>1 picture</li><li>Name + your message</li><li>Any birthday / love / sorry design</li><li>Ready link by email</li><li class="no">Song</li><li class="no">Video section</li></ul><a class="btn btn-gold" href="#customised">Order Basic</a></div>
-<div class="pack hot"><span class="badge">Popular</span><h3>Standard</h3><p class="for">Pictures and music together — our most loved.</p><p class="price">Rs. 1,599</p><ul><li>Up to 5 pictures</li><li>Name, message &amp; date</li><li>Your song added</li><li>Any design from the list</li><li>Ready link by email</li><li class="no">Video section</li></ul><a class="btn btn-gold" href="#customised">Order Standard</a></div>
-<div class="pack"><h3>Premium</h3><p class="for">The full surprise — pictures, song and video.</p><p class="price">Rs. 3,999</p><ul><li>Unlimited pictures</li><li>Name, message &amp; date</li><li>Your song added</li><li>Video section included</li><li>Priority delivery</li><li>Ready link by email</li></ul><a class="btn btn-gold" href="#customised">Order Premium</a></div>
-<div class="pack"><h3>Wedding / Exclusive</h3><p class="for">A wedding invitation website in your own theme.</p><p class="price">Rs. 4,999<small>+</small></p><ul><li>Wedding invitation website</li><li>Custom theme &amp; colours</li><li>Couple pictures + song</li><li>Event details &amp; countdown</li><li>Ready link by email</li></ul><a class="btn btn-gold" href="#customised">Order Wedding</a></div>
+<div class="pack"><h3>Basic</h3><p class="for">One sweet page, ready to send.</p><p class="price">Rs. 899</p><ul><li>1 picture</li><li>Name + your message</li><li>Any birthday / love / sorry design</li><li>Ready link by email</li><li class="no">Song</li><li class="no">Video section</li></ul><a class="btn btn-gold" href="#customised" data-package="Basic — Rs. 899">Order Basic</a></div>
+<div class="pack hot"><span class="badge">Popular</span><h3>Standard</h3><p class="for">Pictures and music together — our most loved.</p><p class="price">Rs. 1,599</p><ul><li>Up to 5 pictures</li><li>Name, message &amp; date</li><li>Your song added</li><li>Any design from the list</li><li>Ready link by email</li><li class="no">Video section</li></ul><a class="btn btn-gold" href="#customised" data-package="Standard — Rs. 1,599">Order Standard</a></div>
+<div class="pack"><h3>Premium</h3><p class="for">The full surprise — pictures, song and video.</p><p class="price">Rs. 3,999</p><ul><li>Unlimited pictures</li><li>Name, message &amp; date</li><li>Your song added</li><li>Video section included</li><li>Priority delivery</li><li>Ready link by email</li></ul><a class="btn btn-gold" href="#customised" data-package="Premium — Rs. 3,999">Order Premium</a></div>
+<div class="pack"><h3>Wedding / Exclusive</h3><p class="for">A wedding invitation website in your own theme.</p><p class="price">Rs. 4,999<small>+</small></p><ul><li>Wedding invitation website</li><li>Custom theme &amp; colours</li><li>Couple pictures + song</li><li>Event details &amp; countdown</li><li>Ready link by email</li></ul><a class="btn btn-gold" href="#customised" data-package="Wedding / Exclusive — Rs. 4,999+">Order Wedding</a></div>
 </div>
 <div class="wedding"><div class="grow"><p class="eyebrow">// new</p><h3>Wedding invitation websites</h3><p>Getting married? We build a beautiful invitation website with your names, pictures, song, venue and countdown — one link to send every guest on WhatsApp. Custom order, made only for you.</p></div><!-- WHATSAPP NUMBER — Nazma to provide -->
 <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbB00Gh2Jl8CvBH41s24" target="_blank" rel="noopener">Order on WhatsApp</a></div>
@@ -454,6 +454,10 @@ renderCodes('All');
 (function(){
   var sel=document.getElementById('customDesign');
   if(sel){ CODES.forEach(function(c){ var o=document.createElement('option'); o.value=c.title; o.textContent=c.title+' ('+c.tag+')'; sel.appendChild(o); }); }
+  var pkgSel=document.getElementById('customPackage');
+  document.querySelectorAll('[data-package]').forEach(function(a){
+    a.addEventListener('click',function(){ if(pkgSel) pkgSel.value=a.getAttribute('data-package'); });
+  });
   var form=document.getElementById('customForm');
   if(!form) return;
   form.addEventListener('submit',function(e){
