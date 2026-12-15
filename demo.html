@@ -80,6 +80,7 @@
   <a href="demo.html?scene=ring" data-scene="ring">Ring Proposal</a>
   <a href="demo.html?scene=newyear-heart" data-scene="newyear-heart">New Year Heart</a>
   <a href="demo.html?scene=sorry-wheel" data-scene="sorry-wheel">100 Ways to Say Sorry</a>
+  <a href="demo.html?scene=flowers" data-scene="flowers">Flowers That Never Die</a>
 </nav>
 
 <div class="stage"><canvas id="cv" width="540" height="960"></canvas></div>
@@ -107,11 +108,11 @@ const W = 540, H = 960;
 const params = new URLSearchParams(location.search);
 let scene = (params.get('scene') || 'heart').toLowerCase();
 if (scene === 'christmas-tree') scene = 'christmas';
-if (['heart','couple','flower','christmas','snow-globe','birthday-surprise','ring','newyear-heart','sorry-wheel'].indexOf(scene) < 0) scene = 'heart';
+if (['heart','couple','flower','christmas','snow-globe','birthday-surprise','ring','newyear-heart','sorry-wheel','flowers'].indexOf(scene) < 0) scene = 'heart';
 
 const NO_NAMES = (scene === 'heart' || scene === 'couple');
 const S = {
-  name1: NO_NAMES ? '' : (params.get('n1') || (['christmas','snow-globe','birthday-surprise','ring','newyear-heart','sorry-wheel'].includes(scene) ? 'Emma' : '')),
+  name1: NO_NAMES ? '' : (params.get('n1') || (['christmas','snow-globe','birthday-surprise','ring','newyear-heart','sorry-wheel'].includes(scene) ? 'Emma' : scene === 'flowers' ? 'My Love' : '')),
   name2: NO_NAMES ? '' : (params.get('n2') || (scene === 'flower' ? 'My Love' : scene === 'snow-globe' ? 'Liam' : '')),
   message: params.get('msg') || (scene === 'christmas' ? 'Merry Christmas'
                                  : scene === 'flower' ? 'A flower for you' : ''),
@@ -130,7 +131,8 @@ const TITLES = {
   'birthday-surprise': ['Birthday Surprise', 'The original gift box — balloons, confetti and her name.'],
   ring: ['Ring Proposal', 'The original ring — she said yes, in code.'],
   'newyear-heart': ['New Year Fireworks Heart', 'Particle heart, fireworks and her name at 12 AM.'],
-  'sorry-wheel': ['100 Ways to Say Sorry', 'A rotating wheel of 100 apology phrases, with a beating heart.']
+  'sorry-wheel': ['100 Ways to Say Sorry', 'A rotating wheel of 100 apology phrases, with a beating heart.'],
+  flowers: ['Flowers That Never Die', 'Pink flowers blooming everywhere — flowers that never die.']
 };
 document.getElementById('demoTitle').innerHTML =
   TITLES[scene][0].replace(/(\S+)$/, '<em>$1.</em>');
@@ -828,6 +830,46 @@ function drawSorryWheel(el){
   ctx.fillStyle='rgb(255,92,138)'; ctx.beginPath(); ctx.arc(270,884,10,0,7); ctx.fill();
 }
 
+function drawFlowers(el){
+  const now=el%26;
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'rgb(38,18,24)'); g.addColorStop(.65,'rgb(70,32,36)'); g.addColorStop(1,'rgb(98,54,38)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  const PINKS=['#ff5d8f','#ff8fab','#ffb3c6','#ff788c','#ffa0aa'];
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const garden=[];
+  for(let i=0;i<46;i++) garden.push([30+rnd()*(W-60),180+rnd()*(H-440),34+rnd()*44,PINKS[i%5],rnd()*6]);
+  garden.forEach((f,i)=>{
+    const bloom=Math.max(0,Math.min(1,(now-i*.16)/1.6)); if(bloom<=0)return;
+    const [x,y,size,col,sway]=f, topY=H-(H-y)*bloom;
+    ctx.strokeStyle='#56a05c'; ctx.lineWidth=4; ctx.beginPath();
+    for(let yy=H;yy>topY;yy-=14){const xx=x+Math.sin((H-yy)/90+sway)*14; yy===H?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}
+    ctx.stroke();
+    const hx=x+Math.sin((H-topY)/90+sway)*14;
+    ctx.fillStyle='#56a05c';
+    [-1,1].forEach(side=>{ctx.beginPath();ctx.ellipse(hx+side*size*.55*bloom,topY+size*1.25,size*.42*bloom,9,side*.5,0,7);ctx.fill();});
+    [[8,1],[6,.62]].forEach((ring,ri)=>{
+      for(let k=0;k<ring[0];k++){
+        const a=k/ring[0]*Math.PI*2+ri*.4+sway*.2, len=size*ring[1]*bloom;
+        ctx.fillStyle=ri?mix(col,'#ffffff',.25):col; ctx.beginPath();
+        ctx.ellipse(hx+Math.cos(a)*len*.55,topY+Math.sin(a)*len*.55,len*.55,len*.24,a,0,7); ctx.fill();
+      }
+    });
+    ctx.fillStyle='#ffcd5c'; ctx.beginPath(); ctx.arc(hx,topY,Math.max(2,size*.22*bloom),0,7); ctx.fill();
+  });
+  ctx.fillStyle='rgba(255,179,198,.9)';
+  for(let i=0;i<60;i++){const px=(i*97+Math.sin(now*2+i)*18)%W, py=((i*173+now*42*(0.6+(i%5)*.25))%(H+20))-10;
+    ctx.beginPath(); ctx.ellipse(px,py,6,4,i,0,7); ctx.fill();}
+  ctx.fillStyle='rgba(30,12,16,.72)'; ctx.beginPath(); ctx.roundRect(28,66,W-56,238,22); ctx.fill();
+  ctx.textAlign='center';
+  const lines=['Who needs real flowers','when I can code you flowers','that never die.'];
+  lines.forEach((line,i)=>{ if(now>3+i*1.6){
+    ctx.fillStyle=i===2?'rgb(255,205,92)':'rgb(255,240,230)';
+    ctx.font='italic bold 36px Georgia'; ctx.fillText(line,W/2,120+i*46); }});
+  if(now>8.5){ctx.fillStyle='rgb(255,205,92)';ctx.font='bold 28px Georgia';
+    ctx.fillText('For you, '+(S.name1||'My Love'),W/2,282);}
+}
+
 function frame(now){
   const el = (now - start) / 1000;
   if (scene === 'heart'){ bg(); drawHeart(el); }
@@ -838,6 +880,7 @@ function frame(now){
   else if (scene === 'birthday-surprise') drawBirthdaySurprise(el);
   else if (scene === 'newyear-heart') drawNewYearHeart(el);
   else if (scene === 'sorry-wheel') drawSorryWheel(el);
+  else if (scene === 'flowers') drawFlowers(el);
   else drawRingScene(el);
   raf = requestAnimationFrame(frame);
 }
