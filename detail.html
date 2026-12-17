@@ -360,7 +360,7 @@ body{background:radial-gradient(900px 500px at 85% -5%,rgba(124,58,237,.35),tran
       <button class="btn btn-gold" id="watchVideoBtn" type="button">▶ Watch Video — watch it fully to unlock</button>
       <a class="btn btn-violet" id="subBtnBig" href="https://www.youtube.com/@sulaiman_codes?sub_confirmation=1" target="_blank" rel="noopener">▶ Subscribe to Sulaiman Codes on YouTube</a>
     </div>
-    <p class="hint" style="margin-top:10px">Press Subscribe above, then watch the tutorial below till the end. The free code download unlocks only after both.</p>
+    <p class="hint" id="gateHint" style="margin-top:10px">Press Subscribe above, then watch the tutorial below till the end. The free code download unlocks only after both.</p>
     <div class="video"><div id="ytplayer"></div></div>
     <div id="watchBar"><div id="watchFill"></div></div>
     <p id="watchPct">Video watched: 0% — watch the full tutorial to unlock the free code.</p>
@@ -459,10 +459,10 @@ function watchedPct(){ return ytDuration > 0 ? Math.min(100, Math.round(maxWatch
 function refreshGate(){
   const pct = watchedPct();
   watchFill.style.width = pct + '%';
-  if (unlocked) { watchPct.textContent = '✓ Video fully watched — the free code is unlocked!'; }
-  else if (pct >= 95 && subscribed) { watchPct.textContent = 'Video watched: ' + pct + '% — press Unlock to download the free code!'; }
+  if (unlocked) { watchPct.textContent = window.__isPrompt ? '✓ Video fully watched — the free prompt is unlocked!' : '✓ Video fully watched — the free code is unlocked!'; }
+  else if (pct >= 95 && subscribed) { watchPct.textContent = 'Video watched: ' + pct + '% — ' + (window.__isPrompt ? 'press Unlock to copy the free prompt!' : 'press Unlock to download the free code!'); }
   else if (pct >= 95) { watchPct.textContent = 'Video watched: ' + pct + '% — now press Subscribe above, then Unlock.'; }
-  else { watchPct.textContent = 'Video watched: ' + pct + '% — watch the full tutorial to unlock the free code.'; }
+  else { watchPct.textContent = 'Video watched: ' + pct + '% — watch the full tutorial to unlock the ' + (window.__isPrompt ? 'free prompt.' : 'free code.'); }
   unlockBtn.disabled = unlocked || !(pct >= 95 && subscribed);
   shareBtn.disabled = !unlocked;
   const hint = document.getElementById('codeLockHint');
@@ -581,6 +581,8 @@ window.__codeSlug = slug; window.__codePic = CODE ? (CODE.pic||0) : 0; window.__
     document.getElementById('dCodeBtn').textContent = 'Get Free Prompt';
     document.getElementById('downloadBtn').textContent = 'Get Free Prompt';
     document.getElementById('unlockBtn').textContent = 'Unlock Free Prompt';
+    var gh=document.getElementById('gateHint'); if(gh) gh.textContent='Press Subscribe above, then watch the tutorial below till the end. The free prompt unlocks only after both.';
+    var wp=document.getElementById('watchPct'); if(wp) wp.textContent='Video watched: 0% — watch the full tutorial to unlock the free prompt.';
     document.getElementById('detailNote').innerHTML = '<b>Free prompt — watch &amp; subscribe to unlock.</b> Watch the tutorial fully, subscribe, then copy the free AI prompt and paste it into your AI website builder. Want it made for you with your name, pictures and song? Use <a href="#customised"><b>Get it customised</b></a> below.';
     document.getElementById('dlEyebrow').textContent = '// your free prompt';
     document.getElementById('dlHeading').innerHTML = 'Copy <em>this prompt.</em>';
@@ -600,7 +602,7 @@ window.__codeSlug = slug; window.__codePic = CODE ? (CODE.pic||0) : 0; window.__
 function downloadCode(){
   if (!CODE) return;
   if (!unlocked) {
-    gateMsg.textContent = 'Watch the full tutorial and subscribe first — then this free code unlocks.';
+    gateMsg.textContent = 'Watch the full tutorial and subscribe first — then this ' + (window.__isPrompt ? 'free prompt' : 'free code') + ' unlocks.';
     document.getElementById('detailGate').scrollIntoView({behavior:'smooth'});
     return;
   }
@@ -636,7 +638,7 @@ document.getElementById('copyPromptBtn').addEventListener('click', copyPrompt);
 document.getElementById('dCodeBtn').addEventListener('click', () => {
   if (!CODE) return;
   if (!unlocked) {
-    gateMsg.textContent = '🔒 Watch the full video and subscribe first — then this free code unlocks.';
+    gateMsg.textContent = '🔒 Watch the full video and subscribe first — then this ' + (window.__isPrompt ? 'free prompt' : 'free code') + ' unlocks.';
     document.getElementById('detailGate').scrollIntoView({behavior:'smooth'});
     return;
   }
