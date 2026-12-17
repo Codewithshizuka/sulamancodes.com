@@ -81,6 +81,10 @@
   <a href="demo.html?scene=newyear-heart" data-scene="newyear-heart">New Year Heart</a>
   <a href="demo.html?scene=sorry-wheel" data-scene="sorry-wheel">100 Ways to Say Sorry</a>
   <a href="demo.html?scene=flowers" data-scene="flowers">Flowers That Never Die</a>
+  <a href="demo.html?scene=particle-names" data-scene="particle-names">Particle Name</a>
+  <a href="demo.html?scene=love-letter" data-scene="love-letter">Love Letter</a>
+  <a href="demo.html?scene=anniversary-counter" data-scene="anniversary-counter">Anniversary Counter</a>
+  <a href="demo.html?scene=newyear-surprise" data-scene="newyear-surprise">12 AM New Year</a>
 </nav>
 
 <div class="stage"><canvas id="cv" width="540" height="960"></canvas></div>
@@ -108,12 +112,12 @@ const W = 540, H = 960;
 const params = new URLSearchParams(location.search);
 let scene = (params.get('scene') || 'heart').toLowerCase();
 if (scene === 'christmas-tree') scene = 'christmas';
-if (['heart','couple','flower','christmas','snow-globe','birthday-surprise','ring','newyear-heart','sorry-wheel','flowers'].indexOf(scene) < 0) scene = 'heart';
+if (['heart','couple','flower','christmas','snow-globe','birthday-surprise','ring','newyear-heart','sorry-wheel','flowers','particle-names','love-letter','anniversary-counter','newyear-surprise'].indexOf(scene) < 0) scene = 'heart';
 
 const NO_NAMES = (scene === 'heart' || scene === 'couple');
 const S = {
-  name1: NO_NAMES ? '' : (params.get('n1') || (['christmas','snow-globe','birthday-surprise','ring','newyear-heart','sorry-wheel'].includes(scene) ? 'Emma' : scene === 'flowers' ? 'My Love' : '')),
-  name2: NO_NAMES ? '' : (params.get('n2') || (scene === 'flower' ? 'My Love' : scene === 'snow-globe' ? 'Liam' : '')),
+  name1: NO_NAMES ? '' : (params.get('n1') || (['christmas','snow-globe','birthday-surprise','ring','newyear-heart','sorry-wheel','particle-names','love-letter','anniversary-counter','newyear-surprise'].includes(scene) ? 'Emma' : scene === 'flowers' ? 'My Love' : '')),
+  name2: NO_NAMES ? '' : (params.get('n2') || (scene === 'flower' ? 'My Love' : (scene === 'snow-globe' || scene === 'anniversary-counter') ? 'Liam' : '')),
   message: params.get('msg') || (scene === 'christmas' ? 'Merry Christmas'
                                  : scene === 'flower' ? 'A flower for you' : ''),
   msgProvided: !!params.get('msg'),
@@ -132,7 +136,11 @@ const TITLES = {
   ring: ['Ring Proposal', 'The original ring — she said yes, in code.'],
   'newyear-heart': ['New Year Fireworks Heart', 'Particle heart, fireworks and her name at 12 AM.'],
   'sorry-wheel': ['100 Ways to Say Sorry', 'A rotating wheel of 100 apology phrases, with a beating heart.'],
-  flowers: ['Flowers That Never Die', 'Pink flowers blooming everywhere — flowers that never die.']
+  flowers: ['Flowers That Never Die', 'Pink flowers blooming everywhere — flowers that never die.'],
+  'particle-names': ['Particle Name in the Stars', 'Thousands of particles fly together and form her name.'],
+  'love-letter': ['Love Letter Envelope', 'A sealed envelope opens and the letter rises out.'],
+  'anniversary-counter': ['Anniversary Days Counter', 'A heart counts every day together — 1,095 days.'],
+  'newyear-surprise': ['12 AM New Year Surprise', 'The countdown hits midnight — fireworks for her.']
 };
 document.getElementById('demoTitle').innerHTML =
   TITLES[scene][0].replace(/(\S+)$/, '<em>$1.</em>');
@@ -870,6 +878,197 @@ function drawFlowers(el){
     ctx.fillText('For you, '+(S.name1||'My Love'),W/2,282);}
 }
 
+/* ---- 17 Dec scenes: particle-names, love-letter, anniversary-counter, newyear-surprise ---- */
+const particleTargets = (() => {
+  const off = document.createElement('canvas'); off.width = W; off.height = 300;
+  const octx = off.getContext('2d');
+  const name = (S.name1 || 'Emma');
+  let size = 150;
+  octx.font = 'bold ' + size + 'px Arial';
+  while (octx.measureText(name).width > W - 70 && size > 40) {
+    size -= 10; octx.font = 'bold ' + size + 'px Arial';
+  }
+  octx.textAlign = 'center'; octx.textBaseline = 'middle';
+  octx.fillStyle = '#fff'; octx.fillText(name, W / 2, 150);
+  const data = octx.getImageData(0, 0, W, 300).data, pts = [];
+  for (let y = 0; y < 300; y += 5)
+    for (let x = 0; x < W; x += 5)
+      if (data[(y * W + x) * 4 + 3] > 128) pts.push([x, y + 190]);
+  for (let i = 0; i < 260; i++) {           // particle heart under the name
+    const t = i / 260 * Math.PI * 2;
+    pts.push([W / 2 + 16 * Math.pow(Math.sin(t), 3) * 6.2,
+              650 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 6.2]);
+  }
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const COLS = ['#ffd166', '#ff7f6b', '#7fe7dc', '#fff3d6'];
+  return pts.map(p => ({ tx: p[0], ty: p[1], sx: rnd() * W, sy: rnd() * H,
+                         col: COLS[Math.floor(rnd() * 4)], r: 2 + rnd() * 2, ph: rnd() * 6.28 }));
+})();
+function drawParticleNames(el) {
+  const now = el % 16;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgb(4,38,46)'); g.addColorStop(1, 'rgb(9,74,82)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 130; i++) {
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.5 * Math.abs(Math.sin(now * 2 + i))) + ')';
+    ctx.beginPath(); ctx.arc((i * 173) % W, (i * 271) % H, 1.4, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = 'rgb(255,230,170)'; ctx.beginPath(); ctx.arc(74, 96, 30, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgb(4,38,46)'; ctx.beginPath(); ctx.arc(92, 86, 27, 0, 7); ctx.fill();
+  const fly = easeOut(Math.min(1, now / 4.5));
+  particleTargets.forEach(p => {
+    const x = p.sx + (p.tx - p.sx) * fly + Math.sin(now * 2.4 + p.ph) * 1.6 * fly;
+    const y = p.sy + (p.ty - p.sy) * fly + Math.cos(now * 2.1 + p.ph) * 1.6 * fly;
+    ctx.globalAlpha = 0.65 + 0.35 * Math.sin(now * 3 + p.ph);
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(x, y, p.r, 0, 7); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center';
+  if (now > 5) {
+    ctx.fillStyle = 'rgb(255,243,214)'; ctx.font = 'italic bold 34px Georgia';
+    ctx.fillText('I coded your name in the stars', W / 2, 830);
+  }
+}
+
+function drawLoveLetter(el) {
+  const now = el % 14;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgb(255,243,226)'); g.addColorStop(1, 'rgb(250,220,190)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 26; i++) {           // soft falling hearts
+    const x = (i * 97 + Math.sin(now + i) * 16) % W;
+    const y = ((i * 173 + now * 26) % (H + 40)) - 20;
+    const pts = heartPts(0.55, x, y);
+    ctx.fillStyle = 'rgba(217,56,78,.20)'; ctx.beginPath();
+    pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgb(90,50,30)'; ctx.font = 'italic bold 38px Georgia';
+  ctx.fillText('I could not say it...', W / 2, 120);
+  ctx.fillStyle = 'rgb(217,56,78)';
+  ctx.fillText('so I coded a letter for her', W / 2, 168);
+  // letter rises behind the envelope front (envelope: x 70..470, y 560..800)
+  const rise = easeOut(Math.max(0, Math.min(1, (now - 1.2) / 3.2)));
+  const letterTop = 560 - rise * 300;
+  ctx.fillStyle = 'rgb(255,250,240)';
+  ctx.fillRect(110, letterTop, 320, 340);
+  ctx.strokeStyle = 'rgba(180,130,90,.5)'; ctx.lineWidth = 2;
+  ctx.strokeRect(110, letterTop, 320, 340);
+  const hp = heartPts(1.5, W / 2, letterTop + 62);
+  ctx.fillStyle = 'rgb(217,56,78)'; ctx.beginPath();
+  hp.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgb(138,75,42)'; ctx.font = 'italic bold 30px Georgia';
+  ctx.fillText('For ' + (S.name1 || 'Emma') + ',', W / 2, letterTop + 128);
+  ctx.font = 'italic 27px Georgia';
+  ctx.fillText('who makes ordinary days', W / 2, letterTop + 172);
+  ctx.fillStyle = 'rgb(217,56,78)';
+  ctx.fillText('feel special', W / 2, letterTop + 214);
+  ctx.fillStyle = 'rgb(138,75,42)'; ctx.font = 'italic 24px Georgia';
+  ctx.fillText('- always yours', W / 2, letterTop + 254);
+  // envelope front over the letter's lower half
+  ctx.fillStyle = 'rgb(242,185,138)'; ctx.fillRect(70, 560, 400, 240);
+  ctx.fillStyle = 'rgb(234,168,115)';
+  ctx.beginPath(); ctx.moveTo(70, 800); ctx.lineTo(70, 560); ctx.lineTo(270, 680); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(470, 800); ctx.lineTo(470, 560); ctx.lineTo(270, 680); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgb(246,196,145)';
+  ctx.beginPath(); ctx.moveTo(70, 800); ctx.lineTo(470, 800); ctx.lineTo(270, 680); ctx.closePath(); ctx.fill();
+  const seal = heartPts(1.7, W / 2, 688);
+  ctx.fillStyle = 'rgb(217,56,78)'; ctx.beginPath();
+  seal.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawAnniversaryCounter(el) {
+  const now = el % 15;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgb(255,243,224)'); g.addColorStop(1, 'rgb(252,222,190)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 24; i++) {
+    const x = (i * 113 + Math.sin(now * 1.4 + i) * 14) % W;
+    const y = ((i * 197 + now * 20) % (H + 40)) - 20;
+    const pts = heartPts(0.5, x, y);
+    ctx.fillStyle = 'rgba(217,56,78,.16)'; ctx.beginPath();
+    pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgb(194,67,43)'; ctx.font = 'bold 40px Georgia';
+  ctx.fillText('DAYS WITH YOU', W / 2, 180);
+  const beat = 1 + 0.03 * Math.sin(now * 3.6);
+  const pts = heartPts(11.5 * beat, W / 2, 430);
+  ctx.fillStyle = now < 5 ? 'rgb(228,87,46)' : 'rgb(217,56,78)';
+  ctx.beginPath();
+  pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.closePath(); ctx.fill();
+  const days = Math.min(1095, Math.floor(easeOut(Math.min(1, now / 5)) * 1095));
+  ctx.fillStyle = 'rgb(255,255,255)'; ctx.font = 'bold 92px Georgia';
+  ctx.fillText(days.toLocaleString('en-US'), W / 2, 462);
+  ctx.fillStyle = 'rgb(255,227,194)'; ctx.font = 'italic 34px Georgia';
+  ctx.fillText('days', W / 2, 512);
+  if (now > 5.4) {
+    ctx.fillStyle = 'rgb(138,75,42)'; ctx.font = 'bold 42px Georgia';
+    ctx.fillText((S.name1 || 'Emma') + ' + ' + (S.name2 || 'Liam'), W / 2, 680);
+    ctx.fillStyle = 'rgb(194,67,43)'; ctx.font = 'italic 32px Georgia';
+    ctx.fillText('and every day, I choose you', W / 2, 736);
+  }
+}
+
+function drawNewYearSurprise(el) {
+  const now = el % 17;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, 'rgb(6,51,58)'); g.addColorStop(1, 'rgb(4,34,40)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 120; i++) {
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.3 + 0.5 * Math.abs(Math.sin(now * 2 + i))) + ')';
+    ctx.beginPath(); ctx.arc((i * 167) % W, (i * 239) % 760, 1.4, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = 'rgb(255,230,170)'; ctx.beginPath(); ctx.arc(70, 92, 30, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgb(6,51,58)'; ctx.beginPath(); ctx.arc(88, 82, 27, 0, 7); ctx.fill();
+  ctx.textAlign = 'center';
+  if (now < 5.6) {                          // countdown 11:59:52 -> 11:59:59
+    const sec = 52 + Math.min(7, Math.floor(now / 0.7));
+    ctx.fillStyle = 'rgb(255,209,102)'; ctx.font = 'bold 76px Georgia';
+    ctx.fillText('11:59:' + sec + ' PM', W / 2, 440);
+    ctx.fillStyle = 'rgb(191,232,226)'; ctx.font = 'italic 34px Georgia';
+    ctx.fillText('wait for it...', W / 2, 510);
+  } else {                                  // midnight: fireworks, then text on top
+    const t2 = now - 5.6;
+    const COLS = ['#ffd166', '#ff7f6b', '#7fe7dc'];
+    for (let f = 0; f < 7; f++) {
+      const ft = t2 - f * 0.45; if (ft < 0) continue;
+      const cx = 70 + ((f * 137) % 400), cy = 150 + ((f * 89) % 220);
+      const R = Math.min(1, ft / 0.9) * 86;
+      ctx.globalAlpha = Math.max(0.25, 1 - ft / 6);
+      for (let i = 0; i < 28; i++) {
+        const a = i / 28 * Math.PI * 2;
+        [0.4, 0.7, 1].forEach(k => {
+          ctx.fillStyle = COLS[f % 3];
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * R * k, cy + Math.sin(a) * R * k, 3.2, 0, 7);
+          ctx.fill();
+        });
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgb(255,209,102)'; ctx.font = 'bold 96px Georgia';
+    ctx.fillText('12:00 AM', W / 2, 470);
+    if (t2 > 2.2) {
+      ctx.fillStyle = 'rgb(255,255,255)'; ctx.font = 'bold 46px Georgia';
+      ctx.fillText('Happy New Year, ' + (S.name1 || 'Emma'), W / 2, 620);
+      ctx.fillStyle = 'rgb(255,209,102)'; ctx.font = 'italic 34px Georgia';
+      ctx.fillText('every year, I choose you', W / 2, 680);
+    }
+  }
+  // skyline
+  ctx.fillStyle = 'rgb(3,22,26)';
+  [[0, 830, 95], [105, 855, 80], [350, 845, 85], [445, 825, 95]].forEach(b => ctx.fillRect(b[0], b[1], b[2], H - b[1]));
+  ctx.fillStyle = 'rgb(255,209,102)';
+  for (let i = 0; i < 26; i++) ctx.fillRect(18 + (i * 67) % 500, 848 + (i * 37) % 82, 7, 9);
+}
+
 function frame(now){
   const el = (now - start) / 1000;
   if (scene === 'heart'){ bg(); drawHeart(el); }
@@ -881,6 +1080,10 @@ function frame(now){
   else if (scene === 'newyear-heart') drawNewYearHeart(el);
   else if (scene === 'sorry-wheel') drawSorryWheel(el);
   else if (scene === 'flowers') drawFlowers(el);
+  else if (scene === 'particle-names') drawParticleNames(el);
+  else if (scene === 'love-letter') drawLoveLetter(el);
+  else if (scene === 'anniversary-counter') drawAnniversaryCounter(el);
+  else if (scene === 'newyear-surprise') drawNewYearSurprise(el);
   else drawRingScene(el);
   raf = requestAnimationFrame(frame);
 }
