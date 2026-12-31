@@ -311,6 +311,18 @@ body{background:radial-gradient(900px 500px at 85% -5%,rgba(124,58,237,.35),tran
 .review-card:hover{transform:translateY(-4px);border-color:var(--gold)}
 .review-card .mark{font-family:Fraunces,Georgia,serif;font-size:2.2rem;line-height:1;color:var(--gold-2);opacity:.85}
 .review-card p{color:var(--muted);font-size:.95rem;margin-top:10px}
+.review-card .stars{color:var(--gold-2);font-size:1.15rem;letter-spacing:3px;margin-top:8px}
+.review-card .who{color:var(--cream);font-weight:800;margin-top:14px}
+.review-card .occ{color:var(--muted);font-size:.85rem}
+.review-form{max-width:680px;margin:34px auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px;text-align:left}
+.review-form h3{font-size:1.3rem;margin-bottom:6px}
+.review-form p{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+.review-form label{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
+.review-form input,.review-form textarea{width:100%;box-sizing:border-box;background:rgba(255,247,232,.06);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--cream);font:inherit}
+.star-pick{display:flex;gap:6px}
+.star-pick button{background:none;border:none;font-size:2rem;line-height:1;cursor:pointer;color:rgba(255,247,232,.25);padding:2px}
+.star-pick button.on{color:var(--gold-2)}
+.review-form .btn{margin-top:20px;width:100%}
 .trust-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:20px;max-width:1180px;margin:0 auto}
 .trust-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
 .trust-card h3{font-size:1.2rem;margin-bottom:8px}.trust-card p{color:var(--muted);font-size:.93rem}
@@ -377,15 +389,24 @@ body{background:radial-gradient(900px 500px at 85% -5%,rgba(124,58,237,.35),tran
 <div class="trust-card"><h3>Fast delivery</h3><p>Most customised designs are ready within 24–48 hours after payment and details. The ready link is emailed to you — or straight to the person you are surprising.</p></div>
 </div></section>
 
-<!-- PART: CUSTOMER REVIEWS (real reviews only — Nazma will provide) -->
-<section class="section" id="reviews" style="padding-top:20px"><div class="section-head"><p class="eyebrow">// customer reviews</p><h2>What our customers <em>say.</em></h2><p>Real reviews from real customers — coming soon.</p></div>
-<div class="review-grid">
-<!-- REVIEW SLOTS — replace these 3 placeholder cards with Nazma's real customer reviews (name, words, occasion). Do not invent reviews. -->
+<!-- PART: CUSTOMER REVIEWS — customers submit below; approved reviews live in reviews.json (editable). Do not invent reviews. -->
+<section class="section" id="reviews" style="padding-top:20px"><div class="section-head"><p class="eyebrow">// customer reviews</p><h2>What our customers <em>say.</em></h2><p>Real reviews from real customers.</p></div>
+<div class="review-grid" id="reviewGrid">
 <div class="review-card"><div class="mark">&ldquo;</div><p>Reviews coming soon — real customer reviews will appear here.</p></div>
-<div class="review-card"><div class="mark">&ldquo;</div><p>Reviews coming soon — real customer reviews will appear here.</p></div>
-<div class="review-card"><div class="mark">&ldquo;</div><p>Reviews coming soon — real customer reviews will appear here.</p></div>
-<!-- /REVIEW SLOTS -->
-</div></section>
+</div>
+<form class="review-form" id="reviewForm">
+<h3>Leave a review</h3>
+<p>Ordered from us? Tell us how it was. Your review is checked by us first, then it appears here.</p>
+<label>Your name<input type="text" id="reviewName" required maxlength="60" placeholder="Your name"></label>
+<label>Your rating</label>
+<div class="star-pick" id="starPick" role="radiogroup" aria-label="Star rating">
+<button type="button" data-v="1" aria-label="1 star">★</button><button type="button" data-v="2" aria-label="2 stars">★</button><button type="button" data-v="3" aria-label="3 stars">★</button><button type="button" data-v="4" aria-label="4 stars">★</button><button type="button" data-v="5" aria-label="5 stars">★</button>
+</div>
+<label>What was it for? (optional)<input type="text" id="reviewOccasion" maxlength="60" placeholder="e.g. Birthday website for my sister"></label>
+<label>Your review<textarea id="reviewText" required maxlength="600" rows="4" placeholder="Write your review…"></textarea></label>
+<button class="btn btn-gold" type="submit">Send review</button>
+<p class="hint" id="reviewStatus"></p>
+</form></section>
 
 <!-- PART: GET IT CUSTOMISED (paid, made by us) -->
 <section class="section" id="customised"><div class="section-head"><p class="eyebrow">// made for you</p><h2>Get it <em>customised.</em></h2><p>Want your name, pictures and song in a design? We make the changes for you and email you the ready link. Two easy ways: message us on WhatsApp, or fill the form with your details — <b>we will contact you ourselves.</b></p></div>
@@ -510,6 +531,36 @@ els.forEach(function(el){io.observe(el);});
 setTimeout(function(){els.forEach(function(el){el.classList.add('in');});},2500);})();
 </script>
 
+<script>
+/* Customer reviews: approved reviews are stored in reviews.json (editable file).
+   New submissions are emailed to us for approval before they appear. */
+(function(){
+var grid=document.getElementById('reviewGrid');
+function esc(t){var d=document.createElement('div');d.textContent=t||'';return d.innerHTML;}
+fetch('reviews.json').then(function(r){return r.json();}).then(function(list){
+  if(!Array.isArray(list)||!list.length)return;
+  grid.innerHTML=list.map(function(rv){
+    var stars='★★★★★'.slice(0,Math.max(1,Math.min(5,rv.stars||5)));
+    return '<div class="review-card"><div class="mark">&ldquo;</div><div class="stars">'+stars+'</div><p>'+esc(rv.text)+'</p><div class="who">'+esc(rv.name)+'</div>'+(rv.occasion?'<div class="occ">'+esc(rv.occasion)+'</div>':'')+'</div>';
+  }).join('');
+}).catch(function(){});
+var rating=5,pick=document.getElementById('starPick');
+function paint(){pick.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.dataset.v<=rating);});}
+pick.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rating=+b.dataset.v;paint();});
+paint();
+document.getElementById('reviewForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=document.getElementById('reviewName').value.trim();
+  var occ=document.getElementById('reviewOccasion').value.trim();
+  var text=document.getElementById('reviewText').value.trim();
+  if(!name||!text)return;
+  try{var saved=JSON.parse(localStorage.getItem('sc_reviews')||'[]');saved.push({name:name,stars:rating,occasion:occ,text:text,at:new Date().toISOString()});localStorage.setItem('sc_reviews',JSON.stringify(saved));}catch(err){}
+  var body='New customer review for Sulaiman Codes\n\nName: '+name+'\nStars: '+rating+'/5\nFor: '+(occ||'-')+'\nReview: '+text+'\n\n(Approve it by adding it to reviews.json on the website.)';
+  document.getElementById('reviewStatus').textContent='Thank you! Your email app will open — just press send. We check every review, then it appears here.';
+  location.href='mailto:nazmajaved71@gmail.com?subject='+encodeURIComponent('New review — Sulaiman Codes ('+rating+' stars)')+'&body='+encodeURIComponent(body);
+});
+})();
+</script>
 <!-- Vercel Web Analytics: visitors/day, clicks. Enable in Vercel dashboard > project > Analytics tab. Harmless off-Vercel. -->
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
